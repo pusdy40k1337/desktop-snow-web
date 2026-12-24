@@ -303,51 +303,6 @@ const DesktopSnowI18n = (() => {
     "Зимова абстракція",
     "Зимняя абстракция"
   ],
-  "spot.placeholder": [
-    "Search with Spotlight",
-    "Пошук у Spotlight",
-    "Поиск в Spotlight"
-  ],
-  "spot.none": [
-    "No results. Try a setting or a question.",
-    "Нічого не знайдено. Спробуй назву параметра або запитання.",
-    "Ничего не найдено. Попробуй название настройки или вопрос."
-  ],
-  "spot.navigate": [
-    "Navigate",
-    "Навігація",
-    "Навигация"
-  ],
-  "spot.open": [
-    "Open",
-    "Відкрити",
-    "Открыть"
-  ],
-  "spot.app": [
-    "Application",
-    "Програма",
-    "Приложение"
-  ],
-  "spot.control": [
-    "Settings",
-    "Параметри",
-    "Настройки"
-  ],
-  "spot.section": [
-    "Section",
-    "Розділ",
-    "Раздел"
-  ],
-  "spot.download": [
-    "Download",
-    "Завантаження",
-    "Загрузка"
-  ],
-  "spot.question": [
-    "Question",
-    "Запитання",
-    "Вопрос"
-  ],
   "mac.shortcuts": [
     "App shortcuts",
     "Клавіші програми",

@@ -27,9 +27,9 @@
  <link rel="icon" href="favicon.ico">
  <link rel="stylesheet" href="style.css?v=security2">
  <link rel="stylesheet" href="windows.css?v=11-faq-motion">
- <link rel="stylesheet" href="macos.css?v=2">
- <script defer src="i18n.js?v=mac-polish-1"></script>
- <script defer src="macos.js?v=2"></script>
+ <link rel="stylesheet" href="macos.css?v=3">
+ <script defer src="i18n.js?v=mac-polish-2"></script>
+ <script defer src="macos.js?v=3"></script>
  <script defer src="app.js?v=desktop-editions-1"></script>
  <script defer src="snow.js?v=mac-polish-1"></script>
  <script defer src="desk.js?v=mac-polish-1"></script>
@@ -231,7 +231,7 @@
    <details><summary class="menu-mark" aria-label="Desktop Snow"><svg class="i" aria-hidden="true"><use href="#mac"/></svg></summary><div class="mac-menu"><button type="button" data-mac-action="finder" data-i18n="mac.about">About Desktop Snow</button><hr><button type="button" data-mac-action="appearance" data-i18n="theme.personalize">Personalization</button></div></details>
    <button id="finder-open" type="button">Finder</button>
    <details><summary data-i18n="mac.file">File</summary><div class="mac-menu"><button type="button" data-mac-action="finder" data-i18n="mac.showFinder">Show Finder</button><hr><a data-release-exe href="https://github.com/pusdy40k1337/desktop-snow/releases/tag/v1.2.0-mac-pre"><span data-release-exe-label>Download for macOS</span></a><a data-release-verify data-i18n="mac.notes">Release notes</a></div></details>
-   <details><summary data-i18n="mac.view">View</summary><div class="mac-menu"><button type="button" data-mac-action="appearance" data-i18n="theme.personalize">Personalization</button><button type="button" data-mac-action="snow" data-i18n="tray.settings">Snow options</button><hr><button type="button" data-mac-action="search">Spotlight</button></div></details>
+   <details><summary data-i18n="mac.view">View</summary><div class="mac-menu"><button type="button" data-mac-action="appearance" data-i18n="theme.personalize">Personalization</button><button type="button" data-mac-action="snow" data-i18n="tray.settings">Snow options</button></div></details>
    <details><summary data-i18n="mac.help">Help</summary><div class="mac-menu"><a href="#features" data-i18n="mac.guide">Field guide</a><a href="#faq" data-i18n="nav.faq">Questions</a></div></details>
   </nav>
  </header>
@@ -251,12 +251,6 @@
    <label><input type="radio" name="wallpaper" value="winter-abstract"><img src="assets/wallpapers/winter-abstract-thumb.webp" width="96" height="56" alt=""><span data-i18n="wall.abstract">Winter Abstract</span></label>
   </div>
  </fieldset>
- <dialog id="spotlight" aria-label="Spotlight">
-  <div class="spot-field"><svg class="i" aria-hidden="true"><use href="#seek"/></svg><input id="spot-query" type="search" role="combobox" autocomplete="off" spellcheck="false" aria-expanded="true" aria-controls="spot-results" aria-autocomplete="list" data-i18n-placeholder="spot.placeholder" data-i18n-aria-label="spot.placeholder"><button type="button" id="spot-close" data-i18n-aria-label="demo.close"><svg class="i" aria-hidden="true"><use href="#exit"/></svg></button></div>
-  <div class="spot-results" id="spot-results" role="listbox" aria-label="Spotlight"></div>
-  <p id="spot-empty" data-i18n="spot.none" hidden>No results</p>
-  <div class="spot-footer"><span><kbd>↑</kbd><kbd>↓</kbd> <span data-i18n="spot.navigate">Navigate</span></span><span><kbd>↵</kbd> <span data-i18n="spot.open">Open</span></span><span><kbd>esc</kbd> <span data-i18n="demo.close">Close</span></span></div>
- </dialog>
  <aside class="mac-guide" aria-labelledby="native-keys">
   <div class="guide-heading"><img src="assets/dock/snow.svg" width="42" height="42" alt=""><div><small>Desktop Snow · macOS</small><h3 id="native-keys" data-i18n="mac.shortcuts">App shortcuts</h3></div></div>
   <dl><div><dt data-i18n="keys.snow">Snow on/off</dt><dd><kbd>⌘</kbd><kbd>⌥</kbd><kbd>S</kbd></dd></div><div><dt data-i18n="keys.decor">Decorate</dt><dd><kbd>⌘</kbd><kbd>⌥</kbd><kbd>D</kbd></dd></div><div><dt data-i18n="mac.settings">Settings</dt><dd><kbd>⌘</kbd><kbd>,</kbd></dd></div></dl>

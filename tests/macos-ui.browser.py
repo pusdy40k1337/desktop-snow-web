@@ -56,18 +56,38 @@ with sync_playwright() as playwright:
         assert not page.locator('.edition-picker').is_visible()
         assert page.locator('.primary').get_attribute('href').endswith('DesktopSnow-macOS-universal.zip')
 
+        dock = page.locator('.task-center')
+        apps = dock.locator('[data-dock-app]')
+        assert apps.evaluate_all('els => els.map(el => el.dataset.dockApp)') == [
+            'finder', 'snow', 'safari', 'settings']
+        assert page.locator('#search,#spotlight,[data-mac-action=search]').count() == 0
+        dock_box = dock.bounding_box()
+        assert abs(dock_box['x']+dock_box['width']/2-width/2) < 1
+        assert dock.evaluate('el => getComputedStyle(el).borderTopLeftRadius') == '21px'
+        # The divider must remain between Safari and Settings as icons translate.
+        safari = dock.locator('[data-dock-app=safari]')
+        divider, gear = dock.locator('.dock-divider'), page.locator('#task-personalization')
+        for el in [apps.nth(0), safari, gear]:
+            initial = el.bounding_box()
+            el.hover()
+            page.wait_for_timeout(450)
+            grown = el.bounding_box()
+            assert grown['width'] > initial['width']*1.3
+            assert abs(grown['y']+grown['height']-initial['y']-initial['height']) < 1
+            assert abs(dock.bounding_box()['width']-dock_box['width']) < 1
+            prev, div, foll = safari.bounding_box(), divider.bounding_box(), gear.bounding_box()
+            assert prev['x']+prev['width'] <= div['x'] < foll['x']
+            page.mouse.move(width/2, height/2)
+            page.wait_for_timeout(500)
+            assert abs(el.bounding_box()['width']-initial['width']) < .1
+        canvas = page.locator('#taskbar-snow').bounding_box()
+        assert abs(canvas['x']-dock_box['x']) < 1
+        assert abs(canvas['width']-dock_box['width']) < 1
+
         page.locator('#start').click()
-        assert page.locator('#mac-snow-panel').is_visible() and not page.locator('#spotlight').is_visible()
+        assert page.locator('#mac-snow-panel').is_visible()
         page.keyboard.press('Escape')
-        page.locator('#search').click()
-        field = page.locator('#spot-query')
-        assert field.evaluate('el => el === document.activeElement')
-        field.fill('no such setting 281')
-        assert page.locator('#spot-empty').is_visible()
-        field.fill('wallpaper')
-        assert page.locator('#spot-results [role=option]').count() == 1
-        page.keyboard.press('ArrowDown')
-        page.keyboard.press('Enter')
+        gear.click()
         page.wait_for_selector('#personalization[data-open]')
         page.locator('input[name=appearance][value=dark]').check()
         page.locator('input[name=wallpaper][value=arctic-night]').check()
@@ -96,6 +116,20 @@ with sync_playwright() as playwright:
         page.locator('#task-personalization').click()
         page.locator('[data-platform-link=macos]').click()
         page.wait_for_selector('.mac-walls[data-wallpaper=arctic-night]')
+        page.goto(base+'?platform=windows', wait_until='domcontentloaded')
+        page.wait_for_selector('html[data-platform=windows] body.enhanced')
+        # Windows retains its original taskbar search and filtering.
+        page.locator('#search').click()
+        page.wait_for_selector('#start-menu:not([hidden])')
+        search = page.locator('#query')
+        assert search.evaluate('el => el === document.activeElement')
+        search.fill('GitHub')
+        assert page.locator('#start-menu li:not([hidden])').count() == 1
+        assert page.locator('#start-menu li:not([hidden])').inner_text() == 'GitHub'
+        search.fill('no such setting 281')
+        assert page.locator('#no-matches').is_visible()
+        page.keyboard.press('Escape')
+        page.wait_for_selector('#start-menu', state='hidden')
         assert not errors, errors
         print('PASS macOS UI, including platform round-trip:', width, '×', height, flush=True)
         context.close()

@@ -198,7 +198,8 @@ with sync_playwright() as pw:
         assert resized['dock']['width'] > wake['dock']['width']+25
         assert math.isclose(surface_area(wake), surface_area(resized), rel_tol=.025)
         page.emulate_media(reduced_motion='reduce')
-        page.wait_for_timeout(80)
+        # Wait for the browser's media-change listener, not a wall-clock delay.
+        page.locator('#demo[data-snow=still]').wait_for()
         frozen = page.evaluate('window.sample.frames')
         step(120)
         assert page.evaluate('window.sample.frames') == frozen

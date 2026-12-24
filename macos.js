@@ -16,11 +16,12 @@
   const parts = $('#mac-shell').content.cloneNode(true);
   const take = q => $(q, parts);
   const menu = take('.mac-menubar'), dock = $('.task-center'), scene = $('#demo');
-  const win = $('#window'), finder = $('#task'), snow = $('#start'), search = $('#search');
-  const settings = $('#task-personalization'), personal = $('#personalization'), spot = take('#spotlight');
+  const win = $('#window'), finder = $('#task'), snow = $('#start');
+  const settings = $('#task-personalization'), personal = $('#personalization');
   scene.prepend(menu); menu.append($('.tray')); $('.bar').append(personal);
   win.append(take('.finder-sidebar'), take('.finder-status')); personal.append(take('.wall-options'));
-  document.body.append(spot);
+  // The shared search shortcut belongs only to the Windows taskbar.
+  $('#search').remove();
   $('.gallery').replaceWith(take('.mac-guide')); $('#watch-demo').remove(); $('.story dl').remove();
   $('.story li:nth-child(1)').dataset.i18n = 'mac.feature.dock';
   $('.story li:nth-child(2)').dataset.i18n = 'mac.feature.windows';
@@ -48,13 +49,12 @@
   const shake=document.createElement('button'); shake.type='button'; shake.className='panel-shake';
   shake.innerHTML='<svg class="i" aria-hidden="true"><use href="#flake"/></svg><span data-i18n="demo.shake">Shake the window</span>';
   pop.append(shake); scene.append(pop);
-  snow.setAttribute('aria-controls',pop.id); search.setAttribute('aria-controls',spot.id);
-  [snow,search].forEach(el=>el.setAttribute('aria-haspopup','dialog'));
+  snow.setAttribute('aria-controls',pop.id); snow.setAttribute('aria-haspopup','dialog');
 
   // A click on the icon does not move or stretch the Dock's snow-bearing glass.
   dock.prepend(finder);
   const apps=[
-    [finder,'finder','Finder'],[snow,'snow','Desktop Snow'],[search,'spotlight','Spotlight'],
+    [finder,'finder','Finder'],[snow,'snow','Desktop Snow'],
     [$('.bar .more'),'safari','Safari'],[settings,'settings','mac.settings']
   ];
   const tooltip=document.createElement('span');
@@ -70,6 +70,7 @@
   }
   const divider=document.createElement('i');divider.className='dock-divider';divider.setAttribute('aria-hidden','true');
   settings.before(divider);
+  const beforeDivider=divider.previousElementSibling;
   let target=null,frame=0,last=0,centres=[],widths=[],sizes=apps.map(()=>1),box=null;
   let lastX=NaN,lastScale=1,tipIndex=-1;
   function measure(){
@@ -98,7 +99,7 @@
     for(let i=0;i<apps.length;i++){
       const extra=widths[i]*(sizes[i]-1),shift=dx+extra/2;
       apps[i][0].style.transform='translateX('+shift.toFixed(2)+'px) scale('+sizes[i].toFixed(4)+')';
-      if(i===3)divider.style.translate=(dx+extra).toFixed(2)+'px 0';
+      if(apps[i][0]===beforeDivider)divider.style.translate=(dx+extra).toFixed(2)+'px 0';
       if(i===tipIndex){
         tooltip.style.left=(centres[i]-box.left+shift)+'px';
         tooltip.style.bottom=(dock.clientHeight-5+extra)+'px';
@@ -198,69 +199,11 @@
   $('.sidebar-current').addEventListener('click',e=>{e.preventDefault();showFinder()});
   $('#finder-open').addEventListener('click',showFinder);
 
-  // Spotlight uses a native modal/focus boundary and a combobox with a single
-  // active descendant. No browser or operating-system shortcuts are rebound.
-  const query=$('#spot-query'),results=$('#spot-results'),empty=$('#spot-empty');
-  const navigate=el=>{el.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});if(!el.hasAttribute('tabindex'))el.tabIndex=-1;el.focus({preventScroll:true})};
   const mainAction=(id)=>{
     if(id==='finder'){scene.scrollIntoView({block:'start'});showFinder()}
     else if(id==='appearance')document.dispatchEvent(new CustomEvent('desktop-snow:personalize',{detail:settings}));
     else if(id==='snow')showSnow(snow,true);
-    else if(id==='search')openSpot(search);
-    else if(id==='features')navigate($('#features'));
-    else if(id==='faq')navigate($('#faq'));
-    else if(id==='release')$('.primary').click();
-    else if(id.startsWith('q:')){const question=$('.answers').children[Number(id.slice(2))];question.open=true;navigate($('summary',question))}
   };
-  const catalogue=()=>[
-    ['finder','Finder','spot.app','folder'],['snow','tray.settings','spot.control','flake'],['appearance','theme.personalize','spot.control','gear',t('theme.appearance')+' '+t('mac.background')+' Windows macOS'],
-    ['release',$('.primary').innerText.trim(),'spot.download','down'],['features','nav.features','spot.section','mountains'],['faq','nav.faq','spot.section','question'],
-    ...all('.answers details').map((el,i)=>['q:'+i,$('summary span',el).textContent,'spot.question','question',$('p',el).innerText])
-  ];
-  let matches=[],active=0,spotAnim=null,spotOpener=search;
-  function activeResult(index){
-    active=index;
-    all('[role=option]',results).forEach((opt,i)=>opt.setAttribute('aria-selected',String(i===active)));
-    if(matches.length){const opt=results.children[active];query.setAttribute('aria-activedescendant',opt.id);opt.scrollIntoView({block:'nearest'})}
-    else query.removeAttribute('aria-activedescendant');
-  }
-  function filter(){
-    const term=query.value.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
-    matches=catalogue().filter(([,name,kind,,alt=''])=>term.every(word=>(t(name)+' '+t(kind)+' '+alt).toLocaleLowerCase().includes(word)));
-    results.replaceChildren(...matches.map(([,key,kind,glyph],i)=>{
-      const row=document.createElement('div');row.id='spot-result-'+i;row.className='spot-option';row.setAttribute('role','option');
-      row.innerHTML='<svg class="i" aria-hidden="true"><use href="#'+glyph+'"/></svg><span></span><small></small>';
-      $('span',row).textContent=t(key);$('small',row).textContent=t(kind);
-      row.addEventListener('pointerdown',e=>e.preventDefault());row.addEventListener('click',()=>pick(i));return row;
-    }));
-    empty.hidden=matches.length!==0;activeResult(0);
-  }
-  function pick(i){if(!matches[i])return;const id=matches[i][0];closeSpot(()=>mainAction(id))}
-  function openSpot(from=search){
-    if(spot.open)return;
-    spotOpener=from instanceof HTMLElement?from:search;
-    spot.showModal();query.value='';filter();query.focus();search.setAttribute('aria-expanded','true');
-    if(!reduced.matches)spotAnim=spot.animate([{opacity:0,scale:'.975',translate:'0 -7px'},{opacity:1,scale:'1',translate:'0 0'}],{duration:190,easing:'cubic-bezier(.18,.8,.22,1)'});
-  }
-  function closeSpot(next){
-    if(!spot.open)return;spotAnim?.cancel();spotAnim=null;
-    const finish=()=>{spot.close();search.setAttribute('aria-expanded','false');spotOpener.focus({preventScroll:true});if(next)next()};
-    if(reduced.matches){finish();return}
-    spotAnim=spot.animate([{opacity:1},{opacity:0,scale:'.982'}],{duration:115,easing:'ease-in'});spotAnim.onfinish=finish;
-  }
-  query.addEventListener('input',filter);
-  query.addEventListener('keydown',e=>{
-    if(e.isComposing||e.metaKey||e.ctrlKey||e.altKey)return;
-    if(matches.length&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();activeResult((active+(e.key==='ArrowDown'?1:-1)+matches.length)%matches.length)}
-    if(e.key==='Enter'){e.preventDefault();pick(active)}
-  });
-  search.addEventListener('click',()=>openSpot(search));$('#spot-close').addEventListener('click',()=>closeSpot());
-  spot.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing){e.preventDefault();e.stopPropagation();closeSpot()}},true);
-  spot.addEventListener('cancel',e=>{e.preventDefault();closeSpot()});
-  spot.addEventListener('pointerdown',e=>{
-    if(e.target!==spot)return;
-    const b=spot.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closeSpot();
-  });
   const menus=all('details',menu).filter(m=>m.id!=='snow-tray');
   for(const m of menus){
     m.addEventListener('toggle',()=>{if(m.open)menus.filter(other=>m!==other).forEach(other=>other.open=false)});
@@ -280,13 +223,13 @@
   });
   document.addEventListener('focusin',e=>{if(snowOpen&&![pop,snow,topSnow].some(el=>el.contains(e.target)))showSnow(null,false)});
   document.addEventListener('keydown',e=>{
-    if(e.key!=='Escape'||spot.open)return;
+    if(e.key!=='Escape')return;
     menus.forEach(m=>{if(m.open){m.open=false;$('summary',m).focus()}});
     if(snowOpen){e.preventDefault();showSnow(null,false,true)}
   });
   const localize=()=>{
     apps.forEach(([el,app,key])=>{if(app!=='finder')el.setAttribute('aria-label',t(key))});
-    if(spot.open)filter();if(tipIndex>=0)hint(tipIndex);
+    if(tipIndex>=0)hint(tipIndex);
   };
   new MutationObserver(localize).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
