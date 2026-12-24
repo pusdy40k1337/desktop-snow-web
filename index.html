@@ -27,12 +27,12 @@
  <link rel="icon" href="favicon.ico">
  <link rel="stylesheet" href="style.css?v=security2">
  <link rel="stylesheet" href="windows.css?v=11-faq-motion">
- <link rel="stylesheet" href="macos.css?v=1">
- <script defer src="i18n.js?v=desktop-editions-1"></script>
- <script defer src="macos.js?v=1"></script>
+ <link rel="stylesheet" href="macos.css?v=2">
+ <script defer src="i18n.js?v=mac-polish-1"></script>
+ <script defer src="macos.js?v=2"></script>
  <script defer src="app.js?v=desktop-editions-1"></script>
- <script defer src="snow.js?v=desktop-editions-1"></script>
- <script defer src="desk.js?v=desktop-editions-2"></script>
+ <script defer src="snow.js?v=mac-polish-1"></script>
+ <script defer src="desk.js?v=mac-polish-1"></script>
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -61,12 +61,9 @@
 <a class="skip" href="#features" data-i18n="nav.skip">Skip to features</a>
 <main>
  <section class="scene" id="demo" data-recording-src="media/desktop-snow-showcase-v5.mp4" data-recording-poster="media/desktop-snow-showcase-v5.webp" data-phase="0" aria-labelledby="product">
-  <nav class="edition-picker" aria-label="Desktop edition" data-i18n-aria-label="edition.label">
-   <a href="?platform=windows" data-platform-link="windows"><svg class="i" aria-hidden="true"><use href="#win"/></svg>Windows</a>
-   <a href="?platform=macos" data-platform-link="macos"><svg class="i" aria-hidden="true"><use href="#mac"/></svg>macOS</a>
-  </nav>
+
   <div class="desktop" id="desktop">
-   <picture class="wallpaper"><source id="mac-wall" media="not all" srcset="assets/alpenglow.svg"><img class="wallpaper" src="assets/evening.webp" width="1672" height="941" fetchpriority="high" alt=""></picture>
+   <picture class="wallpaper win-wall"><img class="wallpaper" src="assets/evening.webp" width="1672" height="941" loading="lazy" fetchpriority="high" alt=""></picture>
    <div class="float" id="float">
     <article class="window" id="window">
      <button type="button" id="shake-demo" class="instruction" hidden aria-describedby="hint">
@@ -121,6 +118,14 @@
       <h2 id="personalization-title" data-i18n="theme.personalize">Personalization</h2>
       <button id="personalization-close" type="button" aria-label="Close" data-i18n-aria-label="demo.close"><svg class="i" aria-hidden="true"><use href="#exit"/></svg></button>
      </div>
+     <div class="settings-group">
+      <h3 data-i18n="edition.label">Platform</h3>
+  <nav class="edition-picker" aria-label="Desktop edition" data-i18n-aria-label="edition.label">
+   <a href="?platform=windows" data-platform-link="windows"><svg class="i" aria-hidden="true"><use href="#win"/></svg>Windows</a>
+   <a href="?platform=macos" data-platform-link="macos"><svg class="i" aria-hidden="true"><use href="#mac"/></svg>macOS</a>
+  </nav>
+     </div>
+     <h3 class="settings-heading" data-i18n="theme.appearance">Appearance</h3>
      <div class="personal-options" role="radiogroup" aria-label="Choose your mode" data-i18n-aria-label="theme.mode">
       <label><input type="radio" name="appearance" value="system" checked><span class="scheme-sample" aria-hidden="true"></span><span data-i18n="theme.system">System</span></label>
       <label><input type="radio" name="appearance" value="light"><span class="scheme-sample" aria-hidden="true"></span><span data-i18n="theme.light">Light</span></label>
@@ -223,25 +228,40 @@
 <template id="mac-shell">
  <header class="mac-menubar">
   <nav class="menu-commands" aria-label="Finder">
-   <a href="#demo" class="menu-mark" aria-label="Desktop Snow"><svg class="i" aria-hidden="true"><use href="#mac"/></svg></a>
+   <details><summary class="menu-mark" aria-label="Desktop Snow"><svg class="i" aria-hidden="true"><use href="#mac"/></svg></summary><div class="mac-menu"><button type="button" data-mac-action="finder" data-i18n="mac.about">About Desktop Snow</button><hr><button type="button" data-mac-action="appearance" data-i18n="theme.personalize">Personalization</button></div></details>
    <button id="finder-open" type="button">Finder</button>
-   <details><summary data-i18n="mac.file">File</summary><div class="mac-menu"><a data-release-exe href="https://github.com/pusdy40k1337/desktop-snow/releases/tag/v1.2.0-mac-pre"><span data-release-exe-label>Download for macOS</span></a><a data-release-verify data-i18n="mac.notes">Release notes</a></div></details>
-   <details><summary data-i18n="mac.view">View</summary><div class="mac-menu"><button type="button" data-mac-action="appearance" data-i18n="theme.mode">Choose your mode</button><button type="button" data-mac-action="snow" data-i18n="tray.settings">Snow options</button></div></details>
-   <a href="#faq" data-i18n="mac.help">Help</a>
+   <details><summary data-i18n="mac.file">File</summary><div class="mac-menu"><button type="button" data-mac-action="finder" data-i18n="mac.showFinder">Show Finder</button><hr><a data-release-exe href="https://github.com/pusdy40k1337/desktop-snow/releases/tag/v1.2.0-mac-pre"><span data-release-exe-label>Download for macOS</span></a><a data-release-verify data-i18n="mac.notes">Release notes</a></div></details>
+   <details><summary data-i18n="mac.view">View</summary><div class="mac-menu"><button type="button" data-mac-action="appearance" data-i18n="theme.personalize">Personalization</button><button type="button" data-mac-action="snow" data-i18n="tray.settings">Snow options</button><hr><button type="button" data-mac-action="search">Spotlight</button></div></details>
+   <details><summary data-i18n="mac.help">Help</summary><div class="mac-menu"><a href="#features" data-i18n="mac.guide">Field guide</a><a href="#faq" data-i18n="nav.faq">Questions</a></div></details>
   </nav>
  </header>
  <aside class="finder-sidebar" aria-label="Finder">
   <small data-i18n="mac.favorites">Favorites</small>
-  <a class="sidebar-current" href="#product"><svg class="i"><use href="#mountains"/></svg><span data-i18n="mac.overview">Overview</span></a>
-  <a href="#features"><svg class="i"><use href="#folder"/></svg><span data-i18n="mac.guide">Field guide</span></a>
-  <a href="#faq"><svg class="i"><use href="#question"/></svg><span data-i18n="nav.faq">Questions</span></a>
+  <a class="sidebar-current" href="#product" aria-current="page"><svg class="i" aria-hidden="true"><use href="#folder"/></svg><span data-i18n="mac.overview">Overview</span></a>
+  <a href="#features"><svg class="i" aria-hidden="true"><use href="#mountains"/></svg><span data-i18n="mac.guide">Field guide</span></a>
+  <a href="#faq"><svg class="i" aria-hidden="true"><use href="#question"/></svg><span data-i18n="nav.faq">Questions</span></a>
   <small class="location-label" data-i18n="mac.locations">Locations</small>
-  <span class="sidebar-local"><svg class="i"><use href="#mac"/></svg>macOS</span>
+  <span class="sidebar-local"><svg class="i" aria-hidden="true"><use href="#mac"/></svg>macOS</span>
  </aside>
- <div class="finder-label"><span class="label-dot"></span><span data-i18n="mac.collection">Alpine collection</span><span class="finder-num">/ 01</span></div>
- <div class="mac-horizon" aria-hidden="true"><span data-i18n="mac.wallpaper">Wallpaper / 01</span><b data-i18n="mac.alpenglow">Alpenglow</b><i></i></div>
- <div class="finder-status"><span><svg class="i"><use href="#folder"/></svg><span>Finder</span><span>›</span><b>Desktop Snow</b></span><span data-i18n="mac.preview">Desktop preview</span></div>
- <p class="gallery-caption" data-i18n="mac.windowsGallery">From the Windows edition · Settings gallery</p>
+ <div class="finder-status"><svg class="i" aria-hidden="true"><use href="#folder"/></svg><span>Finder</span><span aria-hidden="true">›</span><b>Desktop Snow</b></div>
+ <fieldset class="wall-options"><legend data-i18n="mac.background">Wallpaper</legend>
+  <div class="wall-choices">
+   <label><input type="radio" name="wallpaper" value="winter-yosemite" checked><img src="assets/wallpapers/winter-yosemite-thumb.webp" width="96" height="56" alt=""><span data-i18n="wall.yosemite">Winter Yosemite</span></label>
+   <label><input type="radio" name="wallpaper" value="arctic-night"><img src="assets/wallpapers/arctic-night-thumb.webp" width="96" height="56" alt=""><span data-i18n="wall.night">Arctic Night</span></label>
+   <label><input type="radio" name="wallpaper" value="winter-abstract"><img src="assets/wallpapers/winter-abstract-thumb.webp" width="96" height="56" alt=""><span data-i18n="wall.abstract">Winter Abstract</span></label>
+  </div>
+ </fieldset>
+ <dialog id="spotlight" aria-label="Spotlight">
+  <div class="spot-field"><svg class="i" aria-hidden="true"><use href="#seek"/></svg><input id="spot-query" type="search" role="combobox" autocomplete="off" spellcheck="false" aria-expanded="true" aria-controls="spot-results" aria-autocomplete="list" data-i18n-placeholder="spot.placeholder" data-i18n-aria-label="spot.placeholder"><button type="button" id="spot-close" data-i18n-aria-label="demo.close"><svg class="i" aria-hidden="true"><use href="#exit"/></svg></button></div>
+  <div class="spot-results" id="spot-results" role="listbox" aria-label="Spotlight"></div>
+  <p id="spot-empty" data-i18n="spot.none" hidden>No results</p>
+  <div class="spot-footer"><span><kbd>↑</kbd><kbd>↓</kbd> <span data-i18n="spot.navigate">Navigate</span></span><span><kbd>↵</kbd> <span data-i18n="spot.open">Open</span></span><span><kbd>esc</kbd> <span data-i18n="demo.close">Close</span></span></div>
+ </dialog>
+ <aside class="mac-guide" aria-labelledby="native-keys">
+  <div class="guide-heading"><img src="assets/dock/snow.svg" width="42" height="42" alt=""><div><small>Desktop Snow · macOS</small><h3 id="native-keys" data-i18n="mac.shortcuts">App shortcuts</h3></div></div>
+  <dl><div><dt data-i18n="keys.snow">Snow on/off</dt><dd><kbd>⌘</kbd><kbd>⌥</kbd><kbd>S</kbd></dd></div><div><dt data-i18n="keys.decor">Decorate</dt><dd><kbd>⌘</kbd><kbd>⌥</kbd><kbd>D</kbd></dd></div><div><dt data-i18n="mac.settings">Settings</dt><dd><kbd>⌘</kbd><kbd>,</kbd></dd></div></dl>
+  <p data-i18n="mac.keysNote">These shortcuts work in the installed Mac app, not in this browser.</p>
+ </aside>
 </template>
 </body>
 </html>

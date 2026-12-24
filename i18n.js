@@ -91,11 +91,6 @@ const DesktopSnowI18n = (() => {
   };
 
   Object.assign(copy, {
- "edition.label": [
-  "Desktop edition",
-  "Версія для платформи",
-  "Версия для платформы"
- ],
  "mac.file": [
   "File",
   "Файл",
@@ -135,31 +130,6 @@ const DesktopSnowI18n = (() => {
   "Locations",
   "Місця",
   "Места"
- ],
- "mac.collection": [
-  "Alpine collection",
-  "Альпійська колекція",
-  "Альпийская коллекция"
- ],
- "mac.alpenglow": [
-  "Alpenglow",
-  "Альпійське сяйво",
-  "Альпийское сияние"
- ],
- "mac.wallpaper": [
-  "Wallpaper / 01",
-  "Шпалери / 01",
-  "Обои / 01"
- ],
- "mac.preview": [
-  "Desktop preview",
-  "Демо робочого столу",
-  "Демо рабочего стола"
- ],
- "mac.windowsGallery": [
-  "Windows edition / Settings gallery",
-  "Версія для Windows / Галерея налаштувань",
-  "Версия для Windows / Галерея настроек"
  ],
  "mac.getPre": [
   "Download macOS prerelease",
@@ -266,11 +236,6 @@ const DesktopSnowI18n = (() => {
   "Як встановити збірку для Mac?",
   "Как установить сборку для Mac?"
  ],
- "mac.faq.install.answer": [
-  "Extract the official universal ZIP, then extract DesktopSnow.app.zip inside it. Move DesktopSnow.app to Applications and read README-macOS.txt before opening the app.",
-  "Розпакуй офіційний універсальний ZIP, а потім вкладений DesktopSnow.app.zip. Перемісти DesktopSnow.app у «Програми» та прочитай README-macOS.txt перед першим запуском.",
-  "Распакуй официальный универсальный ZIP, а затем вложенный DesktopSnow.app.zip. Перемести DesktopSnow.app в «Программы» и прочитай README-macOS.txt перед первым запуском."
- ],
  "mac.faq.smartscreen.question": [
   "Does it need Screen Recording access?",
   "Чи потрібен дозвіл на запис екрана?",
@@ -291,6 +256,143 @@ const DesktopSnowI18n = (() => {
   "Звір назву файлу та його SHA-256 із даними на офіційній сторінці релізу.",
   "Сверь имя файла и его SHA-256 с данными на официальной странице релиза."
  ]
+});
+  Object.assign(copy,{
+  "edition.label": [
+    "Platform",
+    "Платформа",
+    "Платформа"
+  ],
+  "theme.appearance": [
+    "Appearance",
+    "Оформлення",
+    "Оформление"
+  ],
+  "mac.about": [
+    "About Desktop Snow",
+    "Про Desktop Snow",
+    "О Desktop Snow"
+  ],
+  "mac.showFinder": [
+    "Show Finder",
+    "Показати Finder",
+    "Показать Finder"
+  ],
+  "mac.settings": [
+    "Settings",
+    "Налаштування",
+    "Настройки"
+  ],
+  "mac.background": [
+    "Wallpaper",
+    "Шпалери",
+    "Обои"
+  ],
+  "wall.yosemite": [
+    "Winter Yosemite",
+    "Зимовий Йосеміті",
+    "Зимний Йосемити"
+  ],
+  "wall.night": [
+    "Arctic Night",
+    "Арктична ніч",
+    "Арктическая ночь"
+  ],
+  "wall.abstract": [
+    "Winter Abstract",
+    "Зимова абстракція",
+    "Зимняя абстракция"
+  ],
+  "spot.placeholder": [
+    "Search with Spotlight",
+    "Пошук у Spotlight",
+    "Поиск в Spotlight"
+  ],
+  "spot.none": [
+    "No results. Try a setting or a question.",
+    "Нічого не знайдено. Спробуй назву параметра або запитання.",
+    "Ничего не найдено. Попробуй название настройки или вопрос."
+  ],
+  "spot.navigate": [
+    "Navigate",
+    "Навігація",
+    "Навигация"
+  ],
+  "spot.open": [
+    "Open",
+    "Відкрити",
+    "Открыть"
+  ],
+  "spot.app": [
+    "Application",
+    "Програма",
+    "Приложение"
+  ],
+  "spot.control": [
+    "Settings",
+    "Параметри",
+    "Настройки"
+  ],
+  "spot.section": [
+    "Section",
+    "Розділ",
+    "Раздел"
+  ],
+  "spot.download": [
+    "Download",
+    "Завантаження",
+    "Загрузка"
+  ],
+  "spot.question": [
+    "Question",
+    "Запитання",
+    "Вопрос"
+  ],
+  "mac.shortcuts": [
+    "App shortcuts",
+    "Клавіші програми",
+    "Клавиши приложения"
+  ],
+  "mac.keysNote": [
+    "These shortcuts work in the installed Mac app, not in this browser.",
+    "Ці сполучення працюють у встановленій програмі для Mac, а не в браузері.",
+    "Эти сочетания работают в установленном приложении для Mac, а не в браузере."
+  ],
+  "mac.webControls": [
+    "Interactive demo",
+    "Інтерактивна демонстрація",
+    "Интерактивная демонстрация"
+  ],
+  "mac.feature.dock": [
+    "Snow settles on the desktop and the Dock without additional permissions.",
+    "Сніг осідає на робочому столі й Dock без додаткових дозволів.",
+    "Снег оседает на рабочем столе и Dock без дополнительных разрешений."
+  ],
+  "mac.feature.windows": [
+    "To catch snow on other apps’ windows, allow Screen Recording in System Settings.",
+    "Щоб сніг осідав на вікнах інших програм, дозволь запис екрана в Системних параметрах.",
+    "Чтобы снег оседал на окнах других приложений, разреши запись экрана в Системных настройках."
+  ],
+  "mac.feature.settings": [
+    "Open Settings to adjust snowfall, decorations, monitors and performance.",
+    "У налаштуваннях можна змінити параметри снігу, прикрас, моніторів і продуктивності.",
+    "В настройках можно изменить параметры снегопада, украшений, мониторов и производительности."
+  ],
+  "mac.faq.install.answer": [
+    "Unpack the official universal ZIP, then unpack DesktopSnow.app.zip inside it. Move the app to Applications. The included README-macOS.txt explains first launch.",
+    "Розпакуй офіційний універсальний ZIP, а в ньому — DesktopSnow.app.zip. Перемісти програму в «Програми». Перший запуск описано в README-macOS.txt з архіву.",
+    "Распакуй официальный универсальный ZIP, а внутри него — DesktopSnow.app.zip. Перемести приложение в «Программы». Первый запуск описан в README-macOS.txt из архива."
+  ],
+  "mac.demo.taskMin": [
+    "Minimize Finder to the Dock",
+    "Згорнути Finder у Dock",
+    "Свернуть Finder в Dock"
+  ],
+  "mac.demo.open": [
+    "Open Finder",
+    "Відкрити Finder",
+    "Открыть Finder"
+  ]
 });
   let language = 'en';
   const t = key => {

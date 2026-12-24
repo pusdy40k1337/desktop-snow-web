@@ -8,7 +8,7 @@ window.createDeskSnow=({desktop,panel,win,clock})=>{
  // The Windows taskbar spans the desktop. The Mac Dock is a floating, finite ledge.
  let floorX=0,floorY=0,floorW=0;
  const overLedge=x=>x>=floorX&&x<floorX+floorW;
- const landingY=x=>dock&&overLedge(x)?floorY:H;
+ const landingY=x=>dock&&overLedge(x)?floorY+dockSurface(x-floorX):H;
  const floorCtx=ledge.getContext('2d'),dustCtx=dust.getContext('2d');
  const translate=(x,y)=>'translate3d('+x.toFixed(3)+'px,'+y.toFixed(3)+'px,0)';
  const noEffect={shed(){},move(x,y){panel.style.transform=translate(x,y)},geometry(){},setEnabled(){},stopShake(){},setIntensity(){},drag(){},endDrag(){}};
@@ -16,10 +16,26 @@ window.createDeskSnow=({desktop,panel,win,clock})=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),mobile=matchMedia('(max-width:740px)');
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),mix=(a,b,x)=>a+(b-a)*x;
  const rand=(a,b)=>mix(a,b,Math.random()), smooth=x=>x*x*(3-2*x);
- const N=72,F=144,STEP=1/120, BEAT=1000/60, CAPTOP=37,CAPHEIGHT=52,BLEED=4,R=8;
+ const N=72,F=dock?73:144,STEP=1/120, BEAT=1000/60, CAPTOP=37,CAPHEIGHT=52,BLEED=4,R=8;
  const m=new Float32Array(N),vis=new Float32Array(N),profile=new Float32Array(N),foot=new Float32Array(N);
  const floor=Float32Array.from({length:F},(_,i)=>1.85+Math.sin(i*.27)*.75+Math.cos(i*.12)*.55);
  const floorProfile=Float32Array.from(floor,h=>-h);
+ const DOCK_TOP=38;
+ let ledgeHeight=17,previousDpr=0,dockPaintAt=0,dockClock=0,dockShape=null,dockMaterial=null,dockGrain=null;
+ const support=dock?new Float64Array(F):null,taper=dock?new Float64Array(F):null;
+ const holding=dock?new Float64Array(F):null,exposure=dock?new Float64Array(F):null;
+ const transit=dock?new Float64Array(F):null, tangent=dock?new Float64Array(F):null;
+ let overflowL=0,overflowR=0,dockFalls=[0,0],dockSweeps=0,lastWakeX=NaN,lastWakeScale=1,wakeCredit=0;
+ const nextPowder=[.13,.32];
+ let catchmentClock=0,lee=0,resizeFrom=1,resizeAt=-1000,paintScale=1;
+ // A seed determines broad *catchments*, not the drawn contour; flakes, wind and
+ // erosion evolve the thickness stored in floor[]. Windows retains its original map.
+ const pockets=dock?[[rand(.17,.28),rand(.105,.155),rand(.80,1.04)],
+   [rand(.45,.57),rand(.055,.095),rand(.36,.68)],[rand(.70,.82),rand(.09,.16),rand(.72,1.03)]]:null;
+ if(dock){
+   dock.prepend(ledge);
+   Object.assign(ledge.style,{position:'absolute',zIndex:'0',pointerEvents:'none',right:'auto',bottom:'auto',borderRadius:'0'});
+ }
  let capX=0,capY=1;
  const intensitys=[.58,1,1.49,1.92];
  let intensity=1, vxDrag=0,vyDrag=0,dragFresh=-100,dragging=false,slidingDrag=false,dragMass=0,dragBursts=0;
@@ -99,6 +115,15 @@ window.createDeskSnow=({desktop,panel,win,clock})=>{
    gc.fillStyle=i%3===0?'rgba(115,147,173,.22)':i%4===0?'rgba(163,182,201,.20)':'rgba(255,255,255,.67)';
    gc.ellipse(x,y,r,r*(.56+.38*grainRand()),grainRand()*6.283,0,6.283);gc.fill();
  }
+ // Both ledges use the same cached Finder snow material and grain atlas.
+ function snowShades(context,baseline){
+   return Array.from({length:31},(_,k)=>{
+     const g=context.createLinearGradient(0,baseline-Math.max(5,k),0,baseline+4);
+     g.addColorStop(0,'#fffefa');g.addColorStop(.39,'#fdfdff');
+     g.addColorStop(.66,'#eef4fa');g.addColorStop(.90,'#d4e1ee');g.addColorStop(1,'#c8d7e4');
+     return g;
+   });
+ }
  function nearFlake(type){
    const img=document.createElement('canvas');img.width=img.height=128;
    const c=img.getContext('2d');
@@ -165,7 +190,9 @@ window.createDeskSnow=({desktop,panel,win,clock})=>{
        const u=(p.x-wx)/width,b=wy+lipAt(foot,u)-lipAt(m,u)-p.s*.25;
        if(p.oy<b && p.y>=b){add(u,4.3);crystalHits++;seedCrystal(p,false);continue;}
      }
-     if(p.y>landingY(p.x)+(dock&&overLedge(p.x)?0:19)){land(p.x,.6);seedCrystal(p,false);}
+     const onDock=dock&&overLedge(p.x),shelf=landingY(p.x)+(onDock?0:19);
+     if(p.y>shelf&&(!onDock||p.oy<=shelf+1.5)){land(p.x,.6);seedCrystal(p,false);}
+     else if(dock&&p.y>H+20)seedCrystal(p,false);
      else if(p.x<-25)p.x=p.ox=W+20;else if(p.x>W+25)p.x=p.ox=-20;
    }
  }
@@ -206,10 +233,16 @@ window.createDeskSnow=({desktop,panel,win,clock})=>{
    const bw=Math.max(1,Math.round(W*Math.min(1.5,devicePixelRatio||1))),bh=Math.max(1,Math.round(H*Math.min(1.5,devicePixelRatio||1)));
    if(dust.width!==bw||dust.height!==bh){dust.width=bw;dust.height=bh;}
    dustCtx.setTransform(bw/W,0,0,bh/H,0,0);
-   edgeR=Math.min(devicePixelRatio||1,2);
-   const fw=Math.max(1,Math.round(floorW*edgeR)),fh=Math.round(17*edgeR);
+   if(dock&&floorW<1)return;
+   edgeR=Math.min(devicePixelRatio||1,dock?2.5:2);
+   const fw=Math.max(1,Math.round(floorW*edgeR)),fh=Math.round(ledgeHeight*edgeR);
    if(ledge.width!==fw||ledge.height!==fh){ledge.width=fw;ledge.height=fh;}
-   floorCtx.setTransform(fw/floorW,0,0,fh/17,0,0);
+   floorCtx.setTransform(fw/floorW,0,0,fh/ledgeHeight,0,0);
+   if(dock){
+     dockMaterial=snowShades(floorCtx,DOCK_TOP);
+     dockGrain=floorCtx.createPattern(grit,'repeat');
+     if(dockGrain?.setTransform)dockGrain.setTransform(new DOMMatrix().scale(.5));
+   }
    floorShade=floorCtx.createLinearGradient(0,5,0,17);
    floorShade.addColorStop(0,'rgba(255,255,255,.85)');floorShade.addColorStop(.68,'rgba(249,251,253,.94)');floorShade.addColorStop(1,'rgba(219,232,242,.94)');
    floorDirty=true;
@@ -222,13 +255,26 @@ window.createDeskSnow=({desktop,panel,win,clock})=>{
    if(dw<1||dh<1)return;
    const rect=desktop.getBoundingClientRect();pageX=rect.left+scrollX;pageY=rect.top+scrollY;
    const dockBox=dock?.getBoundingClientRect(), previous=floorW;
-   floorX=dockBox?dockBox.left-rect.left+7:0;
-   floorY=dockBox?dockBox.top-rect.top+1:dh;
-   floorW=dockBox?Math.max(1,dockBox.width-14):dw;
+   floorX=dockBox?dockBox.left-rect.left:0;
+   floorY=dockBox?dockBox.top-rect.top:dh;
+   floorW=dockBox?Math.max(1,dockBox.width):dw;
+   const dprChanged=previousDpr!==(devicePixelRatio||1);previousDpr=devicePixelRatio||1;
+   let shapeChanged=false;
    if(dockBox){
-     ledge.style.left=floorX+'px';ledge.style.top=(floorY-17)+'px';ledge.style.width=floorW+'px';
+     const css=getComputedStyle(dock), left=corner(css.borderTopLeftRadius,floorW,dockBox.height),right=corner(css.borderTopRightRadius,floorW,dockBox.height);
+     const scale=Math.min(1,floorW/Math.max(1,left[0]+right[0]),dockBox.height/Math.max(1,left[1],right[1]));
+     const shape=[...left,...right].map(v=>v*scale);
+     shapeChanged=!dockShape||shape.some((v,i)=>Math.abs(v-dockShape[i])>.001);
+     dockShape=shape;ledgeHeight=DOCK_TOP+Math.ceil(Math.max(left[1],right[1]))+3;
+     ledge.style.left=-dock.clientLeft+'px';ledge.style.top=(-DOCK_TOP-dock.clientTop)+'px';ledge.style.width=floorW+'px';ledge.style.height=ledgeHeight+'px';
+     if(shapeChanged||previous!==floorW)fitDock(previous);
    }
-   if(dw!==W||dh!==H||previous!==floorW){W=dw;H=dh;sizeLayers()}
+   if(dw!==W||dh!==H||previous!==floorW||shapeChanged||dprChanged){
+     W=dw;H=dh;sizeLayers();
+     // Changing a canvas backing store clears it; do not show an empty Dock
+     // until the next throttled surface pass.
+     if(dock)paintFloor(performance.now(),true);
+   }
    hasWindow=!panel.hidden;
    if(!hasWindow)return;
    const old=width;
@@ -239,7 +285,7 @@ window.createDeskSnow=({desktop,panel,win,clock})=>{
      capX=c.left-box.left+BLEED;capY=c.top-box.top+CAPTOP;
    }
    width=box.width; height=box.height;
-   if(width!==old||!shades){
+   if(width!==old||!shades||dprChanged){
      capR=Math.min(devicePixelRatio||1,2.5);
      cap.width=Math.max(1,Math.round((width+2*BLEED)*capR));cap.height=Math.ceil(CAPHEIGHT*capR);
      // Mirror rounded device-pixel backing dimensions in CSS to avoid fractional scaling drift.
@@ -252,12 +298,7 @@ window.createDeskSnow=({desktop,panel,win,clock})=>{
 
      // Native fill shades from the live peak to the rounded window corner.
      // Cache the gradients once per resize, not as new canvas state during a shake.
-     shades=Array.from({length:31},(_,k)=>{
-       const d=Math.max(5,k),g=rim.createLinearGradient(0,CAPTOP-d,0,CAPTOP+4);
-       g.addColorStop(0,'#fffefa');g.addColorStop(.39,'#fdfdff');
-       g.addColorStop(.66,'#eef4fa');g.addColorStop(.90,'#d4e1ee');g.addColorStop(1,'#c8d7e4');
-       return g;
-     });
+     shades=snowShades(rim,CAPTOP);
      const span=Math.max(1,width)/(N-1);
      for(let i=0;i<N;i++){
        const x=Math.min(i,N-1-i)*span;foot[i]=x<R?R-Math.sqrt(Math.max(0,R*R-(R-x)*(R-x))):0;
@@ -283,8 +324,163 @@ window.createDeskSnow=({desktop,panel,win,clock})=>{
      m[j]+=v*weight;
    }capDirty=true;
  }
+ // CSS top corner ellipses are the support, in CSS pixels. The map stores
+ // depth, never screen-space elevation. Icon transforms cannot change either.
+ function corner(value,w,h){
+   const v=value.trim().split(/\s+/),px=(s,ref)=>Math.max(0,(parseFloat(s)||0)*(s.endsWith('%')?ref/100:1));
+   return [px(v[0],w),px(v[1]||v[0],h)];
+ }
+ function dockFoot(x){
+   if(!dockShape)return 0;
+   const left=x<=floorW*.5,offset=left?0:2,dist=clamp(left?x:floorW-x,0,floorW);
+   const rx=dockShape[offset],ry=dockShape[offset+1];
+   if(rx===0||dist>=rx)return 0;
+   const u=dist/rx;return ry*(1-Math.sqrt(u*(2-u)));
+ }
+ function driftAt(u){
+   let drift=0;
+   for(let k=0;k<pockets.length;k++){
+     const [center,width,amount]=pockets[k],distance=u-(center+lee*(.014+.008*k));
+     // Wind loads the leeward face differently, without repeating a wave.
+     const sigma=width*(distance<0?1-.14*lee:1+.22*lee);
+     drift+=amount*Math.exp(-(distance*distance)/(sigma*sigma));
+   }
+   return drift;
+ }
+ function resizeScale(now){
+   return mix(resizeFrom,1,smooth(clamp((now-resizeAt)/240,0,1)));
+ }
+ function fitDock(previous){
+   if(previous&&previous!==floorW){
+     const now=performance.now();
+     // The solver remaps immediately. Preserve screen-space thickness on the
+     // first new frame, then visibly settle over 240ms, even across a live resize.
+     resizeFrom=active?resizeScale(now)*floorW/previous:1;resizeAt=now;
+   }
+   for(let i=0;i<F;i++){
+     const u=i/(F-1),x=u*floorW;
+     const radius=u<.5?dockShape[0]:dockShape[2];
+     const edge=smooth(clamp(Math.min(x,floorW-x)/Math.max(4,1.46*radius),0,1));
+     const drift=driftAt(u);
+     support[i]=dockFoot(x);taper[i]=edge;
+     holding[i]=edge*(8.0+14.7*drift);
+     exposure[i]=.48+.72*drift;
+     if(previous){
+       // The index is a material coordinate. Stretch the map, conserving its
+       // cross-sectional area (sum of depth times cell width), without a reset.
+       floor[i]*=previous/floorW;
+       transit[i]*=previous/floorW;
+     }else floor[i]=edge*(2.3+3.55*drift);
+     floorProfile[i]=support[i]-floor[i];
+   }
+   floorDirty=true;
+ }
+ function dockSurface(x){
+   const q=clamp(x/floorW*(F-1),0,F-1),i=q|0;
+   return dockFoot(x)-mix(floor[i],floor[Math.min(F-1,i+1)],q-i);
+ }
+ function deposit(i,depth){
+   // Loose powder that can't adhere to this inclination travels towards the
+   // shoulder. At packed sites, compaction progressively reduces retention.
+   const h=floor[i],room=holding[i],retained=depth*taper[i]*clamp(1-h/Math.max(.1,room),0,1);
+   floor[i]+=retained;transit[i]+=depth-retained;
+ }
+ function rainDock(x,v){
+   const dx=floorW/(F-1),u=(x-floorX)/dx,r=clamp(13+.5*v,12,18),cellArea=v*9.4;
+   let a=Math.max(0,Math.floor(u-r/dx)),b=Math.min(F-1,Math.ceil(u+r/dx)),sum=0;
+   for(let i=a;i<=b;i++)sum+=Math.max(0,1-((i-u)*dx/r)**2)**2;
+   for(let i=a;i<=b;i++)deposit(i,cellArea/dx*Math.max(0,1-((i-u)*dx/r)**2)**2/Math.max(.001,sum));
+   floorDirty=true;
+ }
+ function emitDock(side){
+   const source=side<0?overflowL:overflowR;
+   if(source<5||nl>limit-6)return;
+   const x=side<0?0:floorW,vol=source,n=source>32?2:1;
+   for(let i=0;i<n;i++){
+     if(!spawn(floorX+x+side*rand(.25,1.4),floorY+dockFoot(x)-rand(.6,2),rand(1.15,2.6),
+       side*rand(8,24),rand(7,18),0,vol/n))break;
+     const f=loose[nl-1];f.noDeposit=true;f.g=rand(125,220);f.end=rand(.50,1.15);
+   }
+   dockFalls[side<0?0:1]+=n;
+   if(side<0)overflowL-=vol;else overflowR-=vol;
+ }
+ function dockStep(dt){
+   dockClock+=dt;if(dockClock<1/24||!dockShape)return;
+   dt=dockClock;dockClock=0;
+   const dx=floorW/(F-1),leftEnd=F-1,split=Math.round((.5+wind*.0014)*leftEnd);
+   // Subpixel snowfall accounts for light powder between the resolved flakes:
+   // the same density acts on each CSS pixel at every display refresh rate.
+   catchmentClock+=dt;
+   lee+=((clamp(wind/22,-1,1))-lee)*Math.min(1,dt/5.5);
+   if(catchmentClock>=.6){
+     catchmentClock=0;
+     for(let i=0;i<F;i++){
+       const drift=driftAt(i/(F-1));holding[i]=taper[i]*(8+14.7*drift);exposure[i]=.48+.72*drift;
+     }
+   }
+   const dustFall=.70*intensitys[intensity]*dt;
+   for(let i=0;i<F;i++)deposit(i,dustFall*exposure[i]);
+   // Repose applies to absolute top elevation, not thickness. A steep bare
+   // corner cannot supply material. Sweep both ways to avoid a preferred side.
+   for(let pass=0;pass<2;pass++)for(let n=0;n<F-1;n++){
+     const i=pass?F-2-n:n,delta=floor[i]-floor[i+1]+support[i+1]-support[i];
+     const movable=Math.max(0,Math.abs(delta)-dx*.49)*Math.min(.38,dt*5);
+     if(movable>.0001){
+       const from=delta>0?i:i+1,to=delta>0?i+1:i,amount=Math.min(floor[from],movable);
+       floor[from]-=amount;floor[to]+=amount;
+     }
+   }
+   for(let i=0;i<F;i++){
+     // Slow granular flow moves overflow through the cells; transfer outwards
+     // in upwind order so material cannot teleport multiple cells in one step.
+     const j=i<split?i:F-1-(i-split),side=j<split?-1:1;
+     const shedding=Math.max(0,floor[j]-holding[j])*Math.min(1,dt*7);
+     floor[j]-=shedding;transit[j]+=shedding;
+     const slide=transit[j]*Math.min(1,dt*(13+36*(1-taper[j]))/dx);
+     transit[j]-=slide;
+     if(j===0)overflowL+=slide*dx;
+     else if(j===F-1)overflowR+=slide*dx;
+     else transit[j+side]+=slide;
+   }
+   // No adhesion at a vertical tangent; the last section always terminates at
+   // the support, with all material actually moved to the outflow reservoir.
+   overflowL+=floor[0]*dx;floor[0]=0;overflowR+=floor[F-1]*dx;floor[F-1]=0;
+   for(let i=0;i<2;i++)if(sim>=nextPowder[i]){
+     emitDock(i?1:-1);nextPowder[i]=sim+rand(.31,.68);
+   }
+   floorDirty=true;
+ }
+ function iconWake(e){
+   if(!dockShape||!interactive)return;
+   const x=e.detail?.x+scrollX-pageX-floorX,scale=e.detail?.scale;
+   if(!Number.isFinite(x)||!Number.isFinite(scale)||x<0||x>floorW)return;
+   const from=Number.isFinite(lastWakeX)?lastWakeX:x;
+   const impulse=Math.min(.33,Math.max(0,scale-lastWakeScale)+Math.min(1,Math.abs(from-x)/26)*Math.max(0,scale-1)*.31);
+   lastWakeX=x;lastWakeScale=scale;
+   if(impulse<.008)return;
+   const dx=floorW/(F-1);
+   let take=0;
+   for(let i=Math.max(1,Math.ceil((x-18)/dx));i<=Math.min(F-2,Math.floor((x+18)/dx));i++){
+     const amount=floor[i]*(1-((i*dx-x)/18)**2)*impulse*.21;
+     floor[i]-=amount;take+=amount;
+   }
+   if(take<.01)return;
+   floorDirty=true;dockSweeps++;wakeCredit+=take;
+   if(wakeCredit>.5){
+     const y=floorY+dockSurface(x);
+     spray(1,floorX+x,y,(Math.sign(x-from)||1)*fleck(10,26),fleck(-45,-21));
+     if(!brushRaf)brushRaf=requestAnimationFrame(brushTick);
+     wakeCredit=0;
+   }
+   if(!active)paintFloor(performance.now(),true);
+ }
+ if(dock){
+   window.addEventListener('desktop-snow:dock-motion',iconWake);
+   dock.addEventListener('pointerleave',()=>{lastWakeX=NaN;lastWakeScale=1;});
+ }
  function land(x,v){
    if(!overLedge(x))return;
+   if(dock){rainDock(x,v);return;}
    const i=Math.min(F-1,Math.round((x-floorX)/floorW*(F-1)));
    floor[i]=Math.min(15,floor[i]+v*.69);
    if(i)floor[i-1]=Math.min(15,floor[i-1]+v*.29);
@@ -318,7 +514,7 @@ window.createDeskSnow=({desktop,panel,win,clock})=>{
      const min=Math.min(y,py),max=Math.max(y,py),left=Math.min(x,px),right=Math.max(x,px);
      const bx=originX+shownX+settling,by=originY+shownY;
      if((hasWindow&&!panel.dataset.transitioning&&min<=by+capY+R+.7&&max>=by+capY-37&&right>=bx+capX-.6&&left<=bx+capX+width+.6)||
-        (min<=floorY+.5&&max>=floorY-16&&right>=floorX&&left<=floorX+floorW)){
+        (min<=floorY+(dock?ledgeHeight-DOCK_TOP:.5)&&max>=floorY-(dock?DOCK_TOP:16)&&right>=floorX&&left<=floorX+floorW)){
        const k=qEnd*4;brushInput[k]=px;brushInput[k+1]=py;brushInput[k+2]=x;brushInput[k+3]=y;
        qEnd=(qEnd+1)%queueSize;if(qEnd===qStart)qStart=(qStart+1)%queueSize;
        brushInputs++;
@@ -358,7 +554,7 @@ window.createDeskSnow=({desktop,panel,win,clock})=>{
  function brushStamp(b,curve,left,w,base,radius,x0,y0,x1,y1,windowed){
    const dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy),n=curve.length-1,span=w/n;
    if(len<.04)return;
-   const pad=.56, low=base-(windowed?37:15), high=base+(windowed?R:0)+pad;
+   const pad=.56, low=base-(windowed?37:dock?DOCK_TOP:15), high=base+(windowed?R:dock?ledgeHeight-DOCK_TOP:0)+pad;
    // Crop the path to the snow strip before subdividing, even for sparse
    // high-speed events. No hit test (or kernel) runs on the rest of the scene.
    let a=0,z=1;
@@ -378,7 +574,8 @@ window.createDeskSnow=({desktop,panel,win,clock})=>{
    for(let k=0;k<parts;k++){
      const t=a+(z-a)*(k+.5)/parts,x=x0+t*dx-left,y=y0+t*dy-base;
      const pitch=clamp(x/span,0,n);
-     const top=drawnTop(curve,pitch),bottom=windowed?rimBottom(x,w):0,depth=bottom-top;
+     const bottom=windowed?rimBottom(x,w):dock?dockFoot(x):0;
+     const top=!windowed&&dock?bottom-drawnDepth(pitch):drawnTop(curve,pitch),depth=bottom-top;
      if(depth<.12)continue;
      // No body-sized cursor rectangle. Only the hotspot and a subpixel
      // feather at the antialiased boundary are allowed to start an erosion.
@@ -432,7 +629,7 @@ window.createDeskSnow=({desktop,panel,win,clock})=>{
    for(let i=b.lo;i<=b.hi;i++){
      const h=arr[i],vol=Math.max(0,h-residue)*(1-Math.exp(-(windowed?.303:.251)*b.weight[i]));
      b.weight[i]=0;if(vol<.00008)continue;
-     arr[i]-=vol;amount+=vol;x+=i*vol;y+=(windowed?foot[i]-h*.83:-h*.64)*vol;
+     arr[i]-=vol;amount+=vol;x+=i*vol;y+=(windowed?foot[i]-h*.83:(dock?support[i]:0)-h*.64)*vol;
      if(windowed)vis[i]=arr[i]; // No additional lerp behind the actual cursor.
      lo=Math.min(lo,i);hi=Math.max(hi,i);
    }
@@ -512,7 +709,7 @@ window.createDeskSnow=({desktop,panel,win,clock})=>{
      if(windowed&&width>1&&Math.min(y0,y1)<=by+R+.6&&Math.max(y0,y1)>=by-37){
        brushStamp(rimBrush,profile,bx,width,by,12,x0,y0,x1,y1,true);
      }
-     if(floorW>1&&Math.min(y0,y1)<=floorY+.56&&Math.max(y0,y1)>=floorY-16){
+     if(floorW>1&&Math.min(y0,y1)<=floorY+(dock?ledgeHeight-DOCK_TOP:.56)&&Math.max(y0,y1)>=floorY-(dock?DOCK_TOP:16)){
        brushStamp(barBrush,floorProfile,floorX,floorW,floorY,13,x0,y0,x1,y1,false);
      }
    }
@@ -729,10 +926,12 @@ window.createDeskSnow=({desktop,panel,win,clock})=>{
          }
        }
      }
-     if(f.y>=landingY(f.x)){land(f.x,.71+f.s*.065);recycle(f);}
+     const shelf=landingY(f.x);
+     if(f.y>=shelf&&(!dock||!overLedge(f.x)||f.oy<=shelf+1.5)){land(f.x,.71+f.s*.065);recycle(f);}
+     else if(dock&&f.y>H+8)recycle(f);
      else if(f.x<-11)f.x=f.ox=W+9;else if(f.x>W+11)f.x=f.ox=-9;
    }
-   if(active){stepCrystals(dt,collide);if(collide)relax(dt);}
+   if(active){stepCrystals(dt,collide);if(collide)relax(dt);if(dock)dockStep(dt);}
    oldX=wx;oldY=wy;
    for(let i=nl-1;i>=0;i--){
      const f=loose[i];f.age+=dt;f.ox=f.x;f.oy=f.y;
@@ -758,7 +957,7 @@ window.createDeskSnow=({desktop,panel,win,clock})=>{
          f.volume*=.65;
        }
      }
-     const ledgeY=landingY(f.x);
+     const ledgeY=dock&&f.noDeposit?H+f.s:landingY(f.x);
      if(f.y>=ledgeY+f.s*.22||f.age>f.end||f.x<-32||f.x>W+32){
        if(active&&f.y>=ledgeY&&f.kind!==2&&!f.noDeposit)land(f.x,f.volume*.48+.14);
        const end=loose[--nl];loose[nl]=f;loose[i]=end;
@@ -832,7 +1031,46 @@ window.createDeskSnow=({desktop,panel,win,clock})=>{
    if(!floorShade||(!force&&(!floorDirty||t-lastFloor<88)))return;
    floorDirty=false;lastFloor=t;paintLedge(0,F-1);
  }
+ // Monotone piecewise-cubic Hermite slopes: no invented extrema, pointed
+ // vertices, Catmull-Rom overshoots or curled tips next to an empty cell.
+ function slopeAt(i){
+   if(i===0||i===F-1)return 0;
+   const a=floor[i]-floor[i-1],b=floor[i+1]-floor[i];
+   return a*b>0?2*a*b/(a+b):0;
+ }
+ function drawnDepth(q){
+   const i=Math.min(F-2,Math.floor(q)),t=q-i,a=1-t;
+   return paintScale*(a*a*((1+2*t)*floor[i]+t*tangent[i])+t*t*((3-2*t)*floor[i+1]-a*tangent[i+1]));
+ }
+ function paintDock(){
+   if(!dockShape||!dockMaterial)return;
+   const g=floorCtx,base=DOCK_TOP,w=floorW;
+   paintScale=resizeScale(performance.now());
+   let peak=0;
+   for(let i=0;i<F;i++){
+     tangent[i]=slopeAt(i);floorProfile[i]=support[i]-floor[i]*paintScale;
+     peak=Math.max(peak,floor[i]*paintScale);
+   }
+   g.clearRect(0,0,w,ledgeHeight);
+   if(peak<.015)return;
+   const n=Math.max(2,Math.ceil(w/1.65)),dx=w/n;
+   // Use the *same* analytic support for top and bottom, including subpixel
+   // samples next to each vertical tangent. Zero depth closes to a single point.
+   const top=(x)=>base+dockFoot(x)-drawnDepth(clamp(x/w*(F-1),0,F-1));
+   const path=new Path2D();path.moveTo(0,top(0));path.lineTo(.25,top(.25));
+   for(let j=1;j<n;j++){const x=j*dx;path.lineTo(x,top(x));}
+   path.lineTo(w-.25,top(w-.25));path.lineTo(w,top(w));
+   path.lineTo(w-.25,base+dockFoot(w-.25));
+   for(let j=n-1;j>0;j--){const x=j*dx;path.lineTo(x,base+dockFoot(x));}
+   path.lineTo(.25,base+dockFoot(.25));path.closePath();
+   // Low-angle light: match Finder's off-white highlights and cold, dense
+   // underside. There is deliberately no outline or edge-to-edge highlight.
+   g.fillStyle=dockMaterial[clamp(Math.round(peak*.78),0,30)];g.fill(path);
+   if(dockGrain){g.fillStyle=dockGrain;g.globalAlpha=.62;g.fill(path);g.globalAlpha=1;}
+   dockPaintAt=sim;
+ }
  function paintLedge(lo,hi){
+   if(dock){paintDock();return;}
    const step=floorW/(F-1),sx=ledge.width/floorW;
    const left=lo===0?0:Math.floor(step*(lo-.5)*sx)/sx;
    const right=hi===F-1?floorW:Math.ceil(step*(hi+.5)*sx)/sx;
@@ -880,6 +1118,7 @@ window.createDeskSnow=({desktop,panel,win,clock})=>{
       slideStarted,detaches,traceX,traceY,traceV,tracks,swept,cursorMass,cursorShots,crystalCount,crystalHits,
       loose:nl,particles:count,ambientParticles:active?count:0,rebuilds,level,scale:ratio,intensity,floor:[...floor],floorSwept,cursorFloorMass,dragMass,dragBursts,dragging,slidingDrag,
       cap:[...m],visibleCap:hasWindow?[...profile]:null,visibleBar:[...floorProfile],capX,capY,peak:Math.max(...m),window:hasWindow?{x:wx,y:wy,w:width,h:height}:null,
+      dock:dock?{x:floorX,y:floorY,width:floorW,radii:dockShape,baseline:[...support],sheds:[...dockFalls],wakeEvents:dockSweeps,paintTime:dockPaintAt}:null,
       surface:[scene.width,scene.height], onShake:!!kick,shakeOffset:settling,shakes:stage});
  }
  // Dedicated, uncapped compositor path for the window and its attached cap.
@@ -983,7 +1222,13 @@ window.createDeskSnow=({desktop,panel,win,clock})=>{
  new IntersectionObserver(([e])=>{observed=e.isIntersecting;sync()},{threshold:0}).observe(desktop);
  new ResizeObserver(measure).observe(desktop);
  new ResizeObserver(geometry).observe(panel);
- if(dock)new ResizeObserver(geometry).observe(dock);
+ if(dock){
+   new ResizeObserver(geometry).observe(dock);
+   // Moving across monitors changes devicePixelRatio without resizing a CSS box.
+   let densityQuery;
+   const onDensity=()=>{densityQuery?.removeEventListener('change',onDensity);densityQuery=matchMedia('(resolution: '+devicePixelRatio+'dppx)');densityQuery.addEventListener('change',onDensity);geometry();};
+   onDensity();
+ }
  document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);
  mobile.addEventListener('change',()=>{sizeLayers();geometry()});
  return {shed,move(x,y){X=x;Y=y;if(dragging){if(!panRaf)panRaf=requestAnimationFrame(samplePan)}else{if(panRaf){cancelAnimationFrame(panRaf);panRaf=0}commitPan()}if(!active){wx=originX+X;wy=originY+Y}},geometry,setIntensity,drag,endDrag,setEnabled(value){enabled=value;sync()},
