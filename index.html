@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src https://api.github.com; form-action 'none'">
+ <meta name="referrer" content="no-referrer">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#1d3148">
+ <script src="platform.js?v=1"></script>
+ <script src="theme.js?v=editions-1"></script>
+ <link rel="stylesheet" href="theme.css?v=quick-theme-1">
+ <meta name="description" data-i18n-content="hero.lead" content="Snow piles up on your windows and taskbar. Give a window a shake to send it flying.">
+ <title>Desktop Snow | Windows &amp; macOS</title>
+ <link rel="canonical" href="https://desktop-snow.pages.dev/">
+ <meta property="og:type" content="website">
+ <meta property="og:url" content="https://desktop-snow.pages.dev/">
+ <meta property="og:title" content="Desktop Snow for Windows and macOS">
+ <meta property="og:description" content="Shake snow off your windows, build a snowman, and send a tiny plow down your taskbar.">
+ <meta property="og:image" content="https://desktop-snow.pages.dev/assets/desktop-snow-share-v1.jpg">
+ <meta property="og:image:type" content="image/jpeg">
+ <meta property="og:image:width" content="1200">
+ <meta property="og:image:height" content="630">
+ <meta property="og:image:alt" content="Desktop Snow on a winter desktop, with a snowman perched on a snow-covered window.">
+ <meta name="twitter:card" content="summary_large_image">
+ <meta name="twitter:image" content="https://desktop-snow.pages.dev/assets/desktop-snow-share-v1.jpg">
+ <meta name="twitter:image:alt" content="Desktop Snow on a winter desktop, with a snowman perched on a snow-covered window.">
+ <link rel="icon" href="favicon.ico">
+ <link rel="stylesheet" href="style.css?v=security2">
+ <link rel="stylesheet" href="windows.css?v=11-faq-motion">
+ <link rel="stylesheet" href="macos.css?v=1">
+ <script defer src="i18n.js?v=desktop-editions-1"></script>
+ <script defer src="macos.js?v=1"></script>
+ <script defer src="app.js?v=desktop-editions-1"></script>
+ <script defer src="snow.js?v=desktop-editions-1"></script>
+ <script defer src="desk.js?v=desktop-editions-2"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="flake" viewBox="0 0 24 24"><path d="M12 1v22m-3-19 3 3 3-3m-6 16 3-3 3 3M2.5 6.5l19 11M3.8 11l4-1-1-4M17.2 18l-1-4 4-1M2.5 17.5l19-11M6.8 18l1-4-4-1m16.4-2-4-1 1-4"/></symbol>
+ <symbol id="win" viewBox="0 0 24 24"><path d="M1 1h10v10H1zm12 0h10v10H13zM1 13h10v10H1zm12 0h10v10H13z" stroke="none" fill="currentColor"/></symbol>
+ <symbol id="mac" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M15.2 4.85c.82-.95 1.35-2.17 1.23-3.4-1.34.07-2.67.84-3.46 1.82-.75.88-1.39 2.13-1.2 3.3 1.31.1 2.57-.64 3.43-1.72Zm4.95 12.22c-.5 1.2-.74 1.74-1.4 2.81-.97 1.46-2.17 3.02-3.72 3.05-1.38.02-1.75-.9-3.62-.89-1.86.01-2.26.91-3.64.9-1.45-.02-2.6-1.41-3.58-2.83-2.73-3.97-3.28-9.65-.79-12.02 1.05-1 2.47-1.53 3.83-1.53 1.53 0 2.47.87 3.73.87 1.22 0 1.97-.87 3.74-.87 1.21 0 2.72.51 3.74 1.78-3.22 1.72-2.69 6.81 1.71 8.73Z"/></symbol>
+ <symbol id="finder" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#63caff" stroke="none"/><path d="M27 0h10a11 11 0 0 1 11 11v26a11 11 0 0 1-11 11H25c-1-5-1.2-11-.2-16.3h-6.7C18.8 20 21.9 9.1 27 0Z" fill="#e7f4ff" stroke="none"/><path d="M12 15v5m23-5v5M9 30c7 10 24.3 10.3 31 0" fill="none" stroke="#16366f" stroke-width="2.3" stroke-linecap="round"/></symbol>
+ <symbol id="compass" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#e8f4ff" stroke="none"/><circle cx="24" cy="24" r="19" fill="#218fea" stroke="none"/><circle cx="24" cy="24" r="16" fill="none" stroke="#aee5fc" stroke-dasharray="1 3" stroke-width="2"/><path d="m34.5 11.5-8.2 14.2-4.6-4.5Z" fill="#ff544d" stroke="none"/><path d="m13.5 36.5 8.2-15.3 4.6 4.5Z" fill="#fff" stroke="none"/></symbol>
+ <symbol id="mountains" viewBox="0 0 24 24"><path d="m2 18 6-9 4 5 4-9 6 13z"/><path d="m13.8 9.8 2.2 1.7 1.7-2.5"/></symbol>
+ <symbol id="folder" viewBox="0 0 24 24"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/><path d="M2 10h20"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+ <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+ <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.1 2.8c-.9.4-1.1.9-1.1 2.2m0 3h.01"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16m-8-8v16"/></symbol>
+ <symbol id="gear" viewBox="0 0 24 24"><path d="M9.5 3h5l.8 2.7 2 .9 2.6-1 2.5 4.3-2 2.1v2l1.9 2-2.5 4.3-2.6-1-2 .9-.8 2.8h-5l-.8-2.7-2-.9-2.6 1-2.5-4.3 2-2.1v-2l-1.9-2L4.1 5.6l2.6 1 2-.9z" transform="translate(0 -1)"/><circle cx="12" cy="12" r="3.2"/></symbol>
+ <symbol id="exit" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+ <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></symbol>
+
+ <symbol id="seek" viewBox="0 0 24 24"><circle cx="10" cy="10" r="5.8"/><path d="m14.1 14.1 5.7 5.7"/></symbol>
+ <symbol id="net" viewBox="0 0 24 24"><path d="M2.5 8.2a15 15 0 0 1 19 0m-16 3.9a10 10 0 0 1 13 0m-9.8 3.7a5.3 5.3 0 0 1 6.6 0M12 19h.01"/></symbol>
+ <symbol id="sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zm12.5 0a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/></symbol>
+ <symbol id="cell" viewBox="0 0 24 24"><path d="M2.8 7.2h16.9v9.6H2.8zM21 10v4"/><path d="M5 9.5h12.5v5H5z" stroke="none" fill="currentColor"/></symbol>
+ <symbol id="caret" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></symbol>
+ <symbol id="explorer" viewBox="0 0 24 24"><path fill="#eea423" stroke="none" d="M2 5a2 2 0 0 1 2-2h6l2 2h8a2 2 0 0 1 2 2v12H2z"/><rect x="2" y="8" width="20" height="12" rx="2" fill="#ffc74d" stroke="none"/><path d="M5.5 16h13v3h-13z" fill="#2683d3" stroke="none"/></symbol>
+</svg>
+<a class="skip" href="#features" data-i18n="nav.skip">Skip to features</a>
+<main>
+ <section class="scene" id="demo" data-recording-src="media/desktop-snow-showcase-v5.mp4" data-recording-poster="media/desktop-snow-showcase-v5.webp" data-phase="0" aria-labelledby="product">
+  <nav class="edition-picker" aria-label="Desktop edition" data-i18n-aria-label="edition.label">
+   <a href="?platform=windows" data-platform-link="windows"><svg class="i" aria-hidden="true"><use href="#win"/></svg>Windows</a>
+   <a href="?platform=macos" data-platform-link="macos"><svg class="i" aria-hidden="true"><use href="#mac"/></svg>macOS</a>
+  </nav>
+  <div class="desktop" id="desktop">
+   <picture class="wallpaper"><source id="mac-wall" media="not all" srcset="assets/alpenglow.svg"><img class="wallpaper" src="assets/evening.webp" width="1672" height="941" fetchpriority="high" alt=""></picture>
+   <div class="float" id="float">
+    <article class="window" id="window">
+     <button type="button" id="shake-demo" class="instruction" hidden aria-describedby="hint">
+      <span data-i18n="demo.shake">Shake the window</span>
+      <svg aria-hidden="true" viewBox="0 0 72 60"><path d="M3 8Q51 1 62 51m-15-9c5 1 12 7 16 12l6-19"/></svg>
+     </button>
+     <img class="perch" draggable="false" alt="" src="assets/perch.svg">
+     <img class="ridge" draggable="false" alt="" src="assets/ridge.svg">
+     <canvas id="window-snow" aria-hidden="true" hidden></canvas>
+     <div class="caption">
+      <div id="grip">
+       <svg class="i" aria-hidden="true"><use href="#flake"/></svg>
+       <span>Desktop Snow</span>
+      </div>
+      <div class="controls" hidden>
+       <button type="button" id="minimize" aria-controls="window" data-i18n-title="demo.min" data-i18n-aria-label="demo.min"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+       <button type="button" id="center" aria-controls="window" aria-pressed="false" data-i18n-title="demo.max" data-i18n-aria-label="demo.max"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/></svg></button>
+       <button type="button" id="close" aria-controls="window" data-i18n-title="demo.close" data-i18n-aria-label="demo.close"><svg class="i" aria-hidden="true"><use href="#exit"/></svg></button>
+      </div>
+     </div>
+     <div class="intro" id="intro">
+      <h1 id="product">Desktop Snow</h1>
+      <p class="lead" data-i18n="hero.lead">Snow piles up on your windows and taskbar. Give a window a shake to send it flying.</p>
+      <div class="download">
+       <a class="primary" data-release-exe href="https://github.com/pusdy40k1337/desktop-snow/releases"><svg class="i" aria-hidden="true"><use href="#win"/></svg><span data-release-exe-label>View Windows downloads</span></a>
+       <a data-release-zip hidden>Portable ZIP</a>
+      </div>
+      <div class="meta"><span data-i18n="hero.platform">Free · Windows 10 &amp; 11, x64</span><span data-release-meta hidden></span></div>
+      <div class="demo-actions" hidden>
+       <span data-i18n="demo.label">Interactive demo</span><span aria-hidden="true">·</span><button type="button" id="inline-shake" data-i18n="demo.shake">Shake the window</button><span class="sweep-tip" aria-hidden="true">·</span><span class="sweep-tip" data-i18n="demo.sweep">Brush the snow off with your cursor</span>
+      </div>
+     </div>
+    </article>
+   </div>
+   <canvas id="scene-snow" aria-hidden="true" hidden></canvas>
+   <canvas id="taskbar-snow" aria-hidden="true" hidden></canvas>
+   <canvas id="brush-snow" aria-hidden="true" hidden></canvas>
+   <div id="snow-crystals" aria-hidden="true" hidden></div>
+   <div class="ground" aria-hidden="true"><img src="assets/sill.svg" alt=""><img class="pile" src="assets/ridge.svg" alt=""></div>
+   <span id="demo-status" class="sr" role="status" data-i18n="demo.phase0">Snow on the window</span>
+   <span id="hint" class="sr" data-i18n="demo.hint">Drag the title bar, or press to shake.</span>
+  </div>
+  <nav class="bar" data-i18n-aria-label="nav.main" aria-label="Main navigation">
+   <div class="task-center">
+    <button type="button" class="tray-btn" id="start" aria-controls="start-menu" aria-expanded="false" data-i18n-title="tray.start" data-i18n-aria-label="tray.start" hidden><svg class="i" aria-hidden="true"><use href="#win"/></svg></button>
+    <button type="button" class="tray-search" id="search" aria-controls="start-menu" aria-expanded="false" data-i18n-aria-label="tray.search" hidden><svg class="i" aria-hidden="true"><use href="#seek"/></svg><span data-i18n="tray.search">Search</span></button>
+    <a href="#features" class="tray-btn more" data-i18n-title="nav.features" data-i18n-aria-label="nav.features" aria-label="Features"><svg class="i" aria-hidden="true"><use href="#explorer"/></svg></a>
+    <button class="tray-btn task" type="button" id="task" aria-controls="window" aria-expanded="true" hidden data-i18n-title="demo.taskMin" data-i18n-aria-label="demo.taskMin"><svg class="i" aria-hidden="true"><use href="#flake"/></svg></button>
+    <button type="button" class="tray-btn" id="task-personalization" aria-expanded="false" aria-haspopup="dialog" aria-controls="personalization" aria-label="Personalization" data-i18n-title="theme.personalize" data-i18n-aria-label="theme.personalize" hidden><svg class="i" aria-hidden="true"><use href="#gear"/></svg></button>
+    <div id="personalization" role="dialog" aria-labelledby="personalization-title" hidden inert>
+     <div class="personal-caption">
+      <h2 id="personalization-title" data-i18n="theme.personalize">Personalization</h2>
+      <button id="personalization-close" type="button" aria-label="Close" data-i18n-aria-label="demo.close"><svg class="i" aria-hidden="true"><use href="#exit"/></svg></button>
+     </div>
+     <div class="personal-options" role="radiogroup" aria-label="Choose your mode" data-i18n-aria-label="theme.mode">
+      <label><input type="radio" name="appearance" value="system" checked><span class="scheme-sample" aria-hidden="true"></span><span data-i18n="theme.system">System</span></label>
+      <label><input type="radio" name="appearance" value="light"><span class="scheme-sample" aria-hidden="true"></span><span data-i18n="theme.light">Light</span></label>
+      <label><input type="radio" name="appearance" value="dark"><span class="scheme-sample" aria-hidden="true"></span><span data-i18n="theme.dark">Dark</span></label>
+     </div>
+    </div>
+   </div>
+   <div class="tray">
+    <details id="snow-tray" hidden>
+     <summary class="tray-more" data-i18n-title="tray.settings" data-i18n-aria-label="tray.settings"><svg class="i" aria-hidden="true"><use href="#caret"/></svg></summary>
+     <div class="tray-pop">
+      <button type="button" id="snow-toggle" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#flake"/></svg><span data-i18n="tray.snow">Snowfall</span></button>
+     </div>
+    </details>
+    <details id="locale" class="locale" hidden>
+     <summary data-i18n-title="nav.language" data-i18n-aria-label="nav.language"><span id="current-language">ENG</span></summary>
+     <div class="tray-pop languages" role="group" data-i18n-aria-label="nav.language">
+      <button type="button" data-setlang="en" lang="en" aria-label="English"><span>ENG</span> English</button>
+      <button type="button" data-setlang="ua" lang="uk" aria-label="Українська"><span>УКР</span> Українська</button>
+      <button type="button" data-setlang="ru" lang="ru" aria-label="Русский"><span>РУС</span> Русский</button>
+     </div>
+    </details>
+    <span class="hardware" aria-hidden="true"><svg class="i"><use href="#net"/></svg><svg class="i"><use href="#sound"/></svg><svg class="i"><use href="#cell"/></svg></span>
+    <time class="clock" hidden></time>
+   </div>
+  </nav>
+  <div id="start-menu" hidden aria-labelledby="menu-title">
+    <h2 id="menu-title" class="sr" data-i18n="tray.menu">Desktop Snow menu</h2>
+    <label class="search-entry"><svg class="i" aria-hidden="true"><use href="#seek"/></svg><input type="search" id="query" autocomplete="off" data-i18n-placeholder="tray.query" data-i18n-aria-label="tray.query" placeholder="Search this page"></label>
+    <div id="intensity">
+     <label for="snow-intensity" data-i18n="tray.intensity">Snow intensity</label>
+     <output id="intensity-value" for="snow-intensity" data-i18n="tray.normal">Normal</output>
+     <input type="range" id="snow-intensity" min="0" max="3" step="1" value="1">
+    </div>
+    <p id="menu-label" data-i18n="tray.shortcuts">Shortcuts</p>
+    <ul>
+      <li><button type="button" id="menu-open"><svg class="i" aria-hidden="true"><use href="#flake"/></svg>Desktop Snow</button></li>
+      <li><button type="button" id="menu-personalization" aria-haspopup="dialog" aria-controls="personalization"><svg class="i" aria-hidden="true"><use href="#gear"/></svg><span data-i18n="theme.personalize">Personalization</span></button></li>
+      <li><a href="#features"><svg class="i" aria-hidden="true"><use href="#explorer"/></svg><span data-i18n="nav.features">Features</span></a></li>
+      <li><a href="#faq"><svg class="i" aria-hidden="true"><use href="#question"/></svg><span data-i18n="nav.faq">Questions</span></a></li>
+      <li><a href="https://github.com/pusdy40k1337/desktop-snow"><svg class="i" aria-hidden="true"><use href="#out"/></svg>GitHub</a></li>
+    </ul>
+    <p id="no-matches" data-i18n="tray.none" hidden>No matching shortcuts</p>
+  </div>
+ </section>
+ <section class="details wrap" id="features" aria-labelledby="look">
+  <div class="story">
+   <h2 id="look" data-i18n="features.title">From the system tray</h2>
+   <p data-i18n="features.lead">Open the snowflake in the tray to change the wind, flake size and depth of the snow.</p>
+   <ul>
+    <li data-i18n="snowman.body">Stack three snowballs to build a snowman that rides on your window.</li>
+    <li data-i18n="plow.body">Send a tiny snowplow along the taskbar.</li>
+    <li data-i18n="decor.body">Add trees, garlands and presents anywhere on your desktop.</li>
+   </ul>
+   <dl><div><dt><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>S</kbd></dt><dd data-i18n="keys.snow">Snow on/off</dd></div>
+    <div><dt><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>D</kbd></dt><dd data-i18n="keys.decor">Decorate</dd></div></dl>
+   <a id="watch-demo" href="https://desktop-snow.pages.dev/media/desktop-snow-showcase-v5.mp4">
+     <span class="recording-still">
+      <img src="media/desktop-snow-showcase-v5.webp" alt="" loading="lazy" decoding="async" fetchpriority="low" width="768" height="432">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5.7v12.6l10-6.3z" fill="currentColor"/></svg>
+     </span>
+     <span class="recording-text"><strong data-i18n="demo.watch">Watch Desktop Snow in action</strong><span data-i18n="demo.videoLength">20-second video</span></span>
+    </a>
+  </div>
+  <div class="gallery">
+   <div class="switch" role="group" data-i18n-aria-label="settings.switch" hidden>
+    <button type="button" data-shot="snow" data-i18n="settings.snow">Snowfall</button>
+    <button type="button" data-shot="decor" data-i18n="settings.decor">Decorations</button>
+    <button type="button" data-shot="general" data-i18n="settings.general">General</button>
+   </div>
+   <div id="shots">
+    <figure class="shot" id="shot-snow"><img src="screenshots/settings-en-snow.webp" data-settings-shot data-src-en="screenshots/settings-en-snow.webp" data-src-ua="screenshots/settings-uk-snow.webp" data-src-ru="screenshots/settings-snow.webp?v=d46af6888ded" loading="lazy" alt="Desktop Snow: snowfall settings" data-i18n-alt="settings.snowAlt" width="976" height="701" decoding="async" fetchpriority="low"></figure>
+    <figure class="shot" id="shot-decor"><img src="screenshots/settings-en-decor.webp" data-settings-shot data-src-en="screenshots/settings-en-decor.webp" data-src-ua="screenshots/settings-uk-decor.webp" data-src-ru="screenshots/settings-decor.webp?v=02676bafa7c6" loading="lazy" alt="Desktop Snow: decoration settings" data-i18n-alt="settings.decorAlt" width="976" height="701" decoding="async" fetchpriority="low"></figure>
+    <figure class="shot" id="shot-general"><img src="screenshots/settings-en-general.webp" data-settings-shot data-src-en="screenshots/settings-en-general.webp" data-src-ua="screenshots/settings-uk-general.webp" data-src-ru="screenshots/settings-general.webp?v=ede049f4f3e0" loading="lazy" alt="Desktop Snow: general settings" data-i18n-alt="settings.generalAlt" width="976" height="701" decoding="async" fetchpriority="low"></figure>
+   </div>
+   <button type="button" class="expand" id="expand" hidden><svg class="i" aria-hidden="true"><use href="#zoom"/></svg><span data-i18n="settings.expand">View screenshot</span></button>
+  </div>
+ </section>
+ <section class="faq wrap" id="faq" aria-labelledby="questions">
+  <h2 id="questions" data-i18n="faq.title">Questions</h2>
+  <div class="answers">
+   <details><summary><span data-i18n="faq.install.question">Setup or Portable?</span><svg class="i faq-toggle" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 12h12"/><path class="faq-toggle-stem" d="M12 6v12"/></svg></summary><p data-i18n="faq.install.answer">Setup installs for your account without admin rights. For Portable, extract the whole ZIP and open DesktopSnow.exe from that folder.</p></details>
+   <details><summary><span data-i18n="faq.fullscreen.question">What happens in fullscreen?</span><svg class="i faq-toggle" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 12h12"/><path class="faq-toggle-stem" d="M12 6v12"/></svg></summary><p data-i18n="faq.fullscreen.answer">By default, the overlay pauses on the fullscreen monitor and returns when you leave fullscreen.</p></details>
+   <details><summary><span data-i18n="faq.platform.question">Which versions of Windows work?</span><svg class="i faq-toggle" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 12h12"/><path class="faq-toggle-stem" d="M12 6v12"/></svg></summary><p data-i18n="faq.platform.answer">Windows 10 version 2004 or later and Windows 11, x64.</p></details>
+   <details id="smartscreen">
+    <summary><span data-i18n="faq.smartscreen.question">Why does Windows warn me when I open Desktop Snow?</span><svg class="i faq-toggle" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 12h12"/><path class="faq-toggle-stem" d="M12 6v12"/></svg></summary>
+    <p><span data-i18n="faq.smartscreen.answer">Microsoft Defender SmartScreen may warn that Windows protected your PC if the download doesn't have an established reputation yet. Download Desktop Snow only from its official GitHub Releases and compare the file's SHA-256 with the checksum on the release page. If Defender reports a threat rather than an unrecognized app, don't run the file.</span> <a href="https://support.microsoft.com/en-us/windows/security/windows-security/app-browser-control-in-the-windows-security-app" data-i18n="faq.smartscreen.link">About SmartScreen</a></p>
+   </details>
+   <details><summary><span data-i18n="faq.hash.question">How do I verify my download?</span><svg class="i faq-toggle" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 12h12"/><path class="faq-toggle-stem" d="M12 6v12"/></svg></summary><p><span data-i18n="faq.hash.answer">Compare the SHA-256 hash with the one listed on the release page.</span> <a data-release-verify href="https://github.com/pusdy40k1337/desktop-snow/releases" data-i18n="downloads.index">GitHub Releases</a></p></details>
+  </div>
+ </section>
+</main>
+<footer class="wrap">
+ <a href="#demo" class="back"><svg class="i" aria-hidden="true"><use href="#flake"/></svg>Desktop Snow <svg class="i small" aria-hidden="true"><use href="#down"/></svg></a>
+ <a href="https://github.com/pusdy40k1337/desktop-snow" data-i18n="faq.source">Source on GitHub</a>
+ <a href="https://github.com/pusdy40k1337/desktop-snow/releases" data-release-index data-i18n="downloads.index">GitHub Releases</a>
+ <small>WindowDesk 11</small>
+</footer>
+<dialog id="viewer" aria-labelledby="viewer-name"><div class="head"><span id="viewer-name"></span><button type="button" id="dismiss" data-i18n-aria-label="demo.close"><svg class="i" aria-hidden="true"><use href="#exit"/></svg></button></div><div class="media"></div></dialog>
+<template id="mac-shell">
+ <header class="mac-menubar">
+  <nav class="menu-commands" aria-label="Finder">
+   <a href="#demo" class="menu-mark" aria-label="Desktop Snow"><svg class="i" aria-hidden="true"><use href="#mac"/></svg></a>
+   <button id="finder-open" type="button">Finder</button>
+   <details><summary data-i18n="mac.file">File</summary><div class="mac-menu"><a data-release-exe href="https://github.com/pusdy40k1337/desktop-snow/releases/tag/v1.2.0-mac-pre"><span data-release-exe-label>Download for macOS</span></a><a data-release-verify data-i18n="mac.notes">Release notes</a></div></details>
+   <details><summary data-i18n="mac.view">View</summary><div class="mac-menu"><button type="button" data-mac-action="appearance" data-i18n="theme.mode">Choose your mode</button><button type="button" data-mac-action="snow" data-i18n="tray.settings">Snow options</button></div></details>
+   <a href="#faq" data-i18n="mac.help">Help</a>
+  </nav>
+ </header>
+ <aside class="finder-sidebar" aria-label="Finder">
+  <small data-i18n="mac.favorites">Favorites</small>
+  <a class="sidebar-current" href="#product"><svg class="i"><use href="#mountains"/></svg><span data-i18n="mac.overview">Overview</span></a>
+  <a href="#features"><svg class="i"><use href="#folder"/></svg><span data-i18n="mac.guide">Field guide</span></a>
+  <a href="#faq"><svg class="i"><use href="#question"/></svg><span data-i18n="nav.faq">Questions</span></a>
+  <small class="location-label" data-i18n="mac.locations">Locations</small>
+  <span class="sidebar-local"><svg class="i"><use href="#mac"/></svg>macOS</span>
+ </aside>
+ <div class="finder-label"><span class="label-dot"></span><span data-i18n="mac.collection">Alpine collection</span><span class="finder-num">/ 01</span></div>
+ <div class="mac-horizon" aria-hidden="true"><span data-i18n="mac.wallpaper">Wallpaper / 01</span><b data-i18n="mac.alpenglow">Alpenglow</b><i></i></div>
+ <div class="finder-status"><span><svg class="i"><use href="#folder"/></svg><span>Finder</span><span>›</span><b>Desktop Snow</b></span><span data-i18n="mac.preview">Desktop preview</span></div>
+ <p class="gallery-caption" data-i18n="mac.windowsGallery">From the Windows edition · Settings gallery</p>
+</template>
+</body>
+</html>

@@ -1,0 +1,128 @@
+/* Reserve the real tray width. Let all five shortcuts share space evenly on a phone. */
+.scene .bar{display:grid;grid-template-columns:1fr minmax(0,max-content) 1fr;padding-inline:max(11px,env(safe-area-inset-left)) max(11px,env(safe-area-inset-right))}
+.bar .task-center{grid-column:2;justify-content:center;gap:5px;margin:0;min-width:0}
+.bar .task-center .tray-btn{display:grid;place-items:center}
+.scene .bar .tray{position:relative;right:auto;grid-column:3;justify-self:end;margin-left:14px}
+#task-personalization .i{color:#e1e6ed;stroke-width:1.55;transition:transform 220ms ease-out}
+#task-personalization:hover .i{color:white}
+#task-personalization[aria-expanded=true]{background:#ffffff20}
+#task-personalization[aria-expanded=true] .i{transform:rotate(30deg);color:#a4dbff}
+@media(max-width:720px),(max-aspect-ratio:9/10){
+ .scene .bar{padding-inline:max(6px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-right))}
+ .bar .task-center{gap:4px}
+ .bar .task-center :is(.tray-btn,.tray-search){min-width:0;width:40px;height:40px}
+ .scene .bar .tray{margin-left:clamp(6px,50vw - 175px,32px)}
+ .scene .bar .tray-more{width:24px}
+}
+@media(max-width:360px) and (max-height:620px){#desktop{padding-top:81px;padding-bottom:clamp(136px,27svh,168px)}}
+
+/* A taskbar flyout, not a modal. CSS reverses an interrupted transition in place. */
+#personalization{
+ --side-l:max(10px,env(safe-area-inset-left));--side-r:max(10px,env(safe-area-inset-right));
+ --size:min(312px,100% - var(--side-l) - var(--side-r));
+ --pos:clamp(var(--side-l),var(--gear-x,50%) - var(--size)/2,100% - var(--side-r) - var(--size));
+ --lift:16px;--origin:100%;--active:#0067b5;
+ position:absolute;bottom:calc(100% + 9px);left:var(--pos);width:var(--size);padding:6px 14px 14px;
+ max-height:calc(100dvh - var(--bar) - 18px);overflow:auto;overscroll-behavior:contain;
+ background:#f7f7f7;color:#1b1b1b;border:1px solid #0003;border-radius:9px;
+ box-shadow:0 8px 24px #09101c36,0 2px 5px #09101c21;
+ transform-origin:var(--origin-x,50%) var(--origin);
+ visibility:hidden;opacity:0;pointer-events:none;transform:translateY(var(--lift)) scale(.965);
+ transition:transform 160ms cubic-bezier(.5,0,.8,.65),opacity 145ms ease-in,visibility 0s linear 160ms
+}
+#personalization[data-below]{top:calc(100% + 8px);bottom:auto;--origin:0%;--lift:-16px}
+#personalization[data-open]{
+ visibility:visible;pointer-events:auto;transform:none;opacity:1;
+ transition:transform 225ms cubic-bezier(.15,.78,.24,1),opacity 165ms ease-out
+}
+.personal-caption{display:flex;align-items:center;justify-content:space-between;margin:0 -7px 7px 0}
+#personalization-title{font:600 14px/1.25 var(--system);letter-spacing:normal}
+#personalization-close{display:grid;place-items:center;width:36px;height:36px;min-height:0;padding:0;color:inherit}
+#personalization-close:hover{background:#0001}
+#personalization-close:focus-visible{outline:2px solid var(--active)}
+#personalization-close .i{width:16px;height:16px}
+.personal-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.personal-options label{position:relative;display:grid;align-content:start;gap:7px;text-align:center;line-height:1.3;cursor:pointer;touch-action:manipulation}
+.personal-options input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.personal-options input:focus-visible~[data-i18n]{outline:2px solid var(--active);outline-offset:2px;border-radius:2px}
+.personal-options [data-i18n]{margin-inline:-4px}
+.personal-options input:checked~[data-i18n]{color:var(--active);font-weight:500}
+
+/* Each swatch reuses the desktop wallpaper. The split window means “follow system”. */
+.scheme-sample{--split:50%;position:relative;height:54px;border-radius:4px;background:url(assets/evening.webp) 73% center/cover;box-shadow:inset 0 0 0 1px #0002;pointer-events:none;outline:2px solid transparent;outline-offset:2px;transition:outline-color 135ms}
+input[value=light]+.scheme-sample{--split:100%}
+input[value=dark]+.scheme-sample{--split:0%}
+.scheme-sample:before,.scheme-sample:after{content:"";position:absolute}
+.scheme-sample:before{
+ inset:8px 21% 14px;border-radius:3px;box-shadow:0 2px 5px #09101c40;
+ background:linear-gradient(90deg,#d8dfe7 var(--split),#303030 0) top/100% 6px no-repeat,
+   linear-gradient(90deg,#59677a var(--split),#eee 0) 50% 40%/74% 3px no-repeat,
+   linear-gradient(90deg,#919aa5 var(--split),#aaa 0) 50% 58%/74% 1px no-repeat,
+   linear-gradient(#1763a9 0 0) 23% 84%/42% 5px no-repeat,
+   linear-gradient(90deg,#f5f6f8 var(--split),#202020 0)
+}
+.scheme-sample:after{inset:auto 0 0;height:5px;border-radius:0 0 4px 4px;background:linear-gradient(#70caff 0 0) 50% 50%/3px 3px no-repeat,linear-gradient(90deg,#152231 var(--split),#202020 0)}
+.personal-options label:hover .scheme-sample{outline-color:#858585}
+.personal-options input:checked+.scheme-sample{outline-color:var(--active)}
+:root[data-theme=dark] #personalization{--active:#90ccff;background:#252525;color:#f2f2f2;border-color:#555;box-shadow:0 10px 30px #0006,0 2px 6px #0004}
+:root[data-theme=dark] #personalization-close:hover{background:#ffffff18}
+@media(max-width:330px){.personal-options{gap:10px;font-size:11px}}
+@media(forced-colors:active){.personal-options input:checked+.scheme-sample{outline-color:Highlight}}
+
+/* Graphite, like the app. Blue indicates actions instead of tinting the surfaces. */
+:root[data-theme=dark]{color-scheme:dark;--paper:#1b1b1b;--ink:#f2f2f2;--text:#d5d5d5;--mute:#b7b7b7;--line:#414141;--accent:#91caff;--graphite:#202020;--raised:#282828;--caption:#292929;--edge:#474747;--hover:#373737;--focus:#93cdff}
+:root[data-theme=dark] :focus-visible{outline-color:var(--focus)}
+:root[data-theme=dark] .skip:focus{background:#282828;color:var(--ink)}
+:root[data-theme=dark] .window{background:var(--graphite);border-color:var(--edge);box-shadow:0 20px 48px #0007,0 2px 10px #0007}
+:root[data-theme=dark] .caption{background:var(--caption);border-bottom-color:#414141;color:#f1f1f1}
+:root[data-theme=dark] #grip .i{color:#a9d5f9}
+:root[data-theme=dark] .controls button:hover{background:var(--hover);color:white}
+:root[data-theme=dark] .controls #close:hover{background:#ac273b;color:white}
+:root[data-theme=dark] .desktop h1,:root[data-theme=dark] .desktop .float.centered h1{color:#f7f7f7}
+:root[data-theme=dark] .lead{color:var(--text)}
+:root[data-theme=dark] .primary{background:#1763a9;color:#fff!important}
+:root[data-theme=dark] .primary:hover{background:#1b70bd}
+:root[data-theme=dark] .primary:active{background:#15568f}
+:root[data-theme=dark] [data-release-zip],:root[data-theme=dark] .demo-actions button{color:var(--accent)}
+:root[data-theme=dark] .meta,:root[data-theme=dark] .demo-actions{color:var(--mute)}
+:root[data-theme=dark] .bar{background:#202020f7;border-top-color:#535353;color:#eee}
+:root[data-theme=dark] .bar .tray-search{background:#ffffff11;color:#e8e8e8;border-color:#ffffff26}
+:root[data-theme=dark] .bar .tray-search:hover,:root[data-theme=dark] .bar .task[aria-expanded=true]{background:#ffffff1a}
+:root[data-theme=dark] .tray-pop,:root[data-theme=dark] #start-menu{background:var(--raised);border-color:var(--edge);color:var(--ink);box-shadow:0 14px 42px #0008}
+:root[data-theme=dark] .bar .tray-pop button:hover,:root[data-theme=dark] .bar .tray-pop [aria-pressed=true],:root[data-theme=dark] #start-menu li a:hover,:root[data-theme=dark] #start-menu li button:hover{background:var(--hover);color:white}
+:root[data-theme=dark] .search-entry{background:#1f1f1f;color:var(--text);border-color:#515151;border-bottom-color:#91caff}
+:root[data-theme=dark] .search-entry input{color:var(--ink)}
+:root[data-theme=dark] .search-entry input::placeholder{color:var(--mute)}
+:root[data-theme=dark] .search-entry:focus-within{box-shadow:0 0 0 2px var(--focus)}
+:root[data-theme=dark] #start-menu li a,:root[data-theme=dark] #start-menu li button{color:var(--ink)}
+:root[data-theme=dark] #no-matches{color:var(--mute)}
+:root[data-theme=dark] #intensity{background:#222;border-color:var(--edge)}
+:root[data-theme=dark] #intensity output{color:var(--text)}
+:root[data-theme=dark] #snow-intensity{accent-color:var(--accent)}
+:root[data-theme=dark] #snow-intensity:focus-visible,:root[data-theme=dark] .enhanced .switch [role=tab]:focus-visible,:root[data-theme=dark] .faq .answers summary:focus-visible{outline-color:var(--focus)}
+:root[data-theme=dark] kbd{background:#262626;border-color:#505050;box-shadow:0 1px 0 #404040;color:var(--ink)}
+:root[data-theme=dark] .shot img{box-shadow:0 10px 24px #0004}
+:root[data-theme=dark] .story a:not(#watch-demo),:root[data-theme=dark] footer a,:root[data-theme=dark] .answers a{color:var(--accent)}
+:root[data-theme=dark] .story a:not(#watch-demo):hover,:root[data-theme=dark] footer a:hover,:root[data-theme=dark] .answers a:hover{color:#c5e2ff}
+:root[data-theme=dark] #watch-demo{background:var(--raised);border-color:var(--edge);color:var(--ink)}
+:root[data-theme=dark] #watch-demo:hover{background:var(--hover)}
+:root[data-theme=dark] .recording-text{color:var(--mute)}
+:root[data-theme=dark] .recording-text strong{color:var(--ink)}
+:root[data-theme=dark] .faq .answers details[open]{border-color:#707070}
+:root[data-theme=dark] .faq .answers details[open]>summary{color:var(--ink)}
+:root[data-theme=dark] .faq .answers details[open] .faq-toggle{background:#3a3a3a;color:#f2f2f2}
+:root[data-theme=dark] #viewer{background:var(--graphite);color:var(--ink);box-shadow:0 0 0 1px #484848,0 22px 80px #0009}
+:root[data-theme=dark] #viewer::backdrop{background:#08090bdc}
+:root[data-theme=dark] #viewer .head{background:var(--caption);color:var(--ink);box-shadow:0 1px 0 #474747}
+:root[data-theme=dark] #dismiss:hover{background:#414141;color:white}
+:root[data-theme=dark] .media a{color:var(--accent)}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme]){color-scheme:dark;--paper:#1b1b1b;--ink:#f2f2f2;--text:#d5d5d5;--mute:#b7b7b7;--line:#414141;--accent:#91caff}
+ :root:not([data-theme]) .window{background:#202020;border-color:#474747}
+ :root:not([data-theme]) .caption{background:#292929;border-color:#414141;color:#f2f2f2}
+ :root:not([data-theme]) .desktop h1{color:#f7f7f7}
+ :root:not([data-theme]) .lead{color:var(--text)}
+ :root:not([data-theme]) kbd{background:#262626;color:var(--ink)}
+ :root:not([data-theme]) #watch-demo{background:#282828;border-color:#474747;color:var(--ink)}
+ :root:not([data-theme]) .recording-text,:root:not([data-theme]) .recording-text strong{color:var(--text)}
+}
