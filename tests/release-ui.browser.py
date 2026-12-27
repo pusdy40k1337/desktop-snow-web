@@ -101,6 +101,13 @@ def verify(page,platform,language='en',mobile=False):
     soon, direct, portable=labels[language]
     assert page.locator('html').get_attribute('lang') == ('uk' if language=='ua' else language)
     assert page.locator('html').get_attribute('data-device') == ('mobile' if mobile else 'desktop')
+    assert page.locator('link[rel=canonical]').count() == 1
+    assert page.locator('link[rel=canonical]').get_attribute('href') == canonical
+    title=page.title()
+    description=page.locator('meta[name=description]').get_attribute('content')
+    target='macOS' if platform=='macos' else 'Windows'
+    assert 'Desktop Snow' in title and target in title
+    assert 'Desktop Snow' in description and target in description
     if platform=='macos':
         assert page.locator('[data-mobile-pc]').count()==0
         button=page.locator('.download [data-mac-coming-soon]')

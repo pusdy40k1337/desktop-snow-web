@@ -44,7 +44,8 @@ const DesktopSnowI18n = (() => {
     "units.b": ['B', 'Б', 'Б'],
     "units.kb": ['KB', 'КБ', 'КБ'],
     "units.mb": ['MB', 'МБ', 'МБ'],
-    "page.title": ["Desktop Snow · WindowDesk 11","Desktop Snow · WindowDesk 11","Desktop Snow · WindowDesk 11"],
+    "page.title": ["Desktop Snow — Free Snow Overlay for Windows 10/11", "Desktop Snow — безкоштовний сніг на робочому столі Windows 10/11", "Desktop Snow — бесплатный снег на рабочем столе Windows 10/11"],
+    "page.description": ["Desktop Snow is a free snow overlay for Windows 10 and 11. Watch snow settle on windows and the taskbar, build snowmen, and decorate your desktop.", "Desktop Snow — безкоштовний сніг для Windows 10 і 11. Сніг осідає на вікнах і панелі завдань; ліпи сніговиків і прикрашай робочий стіл.", "Desktop Snow — бесплатный снег для Windows 10 и 11. Снег оседает на окнах и панели задач; лепи снеговиков и украшай рабочий стол."],
     "hero.lead": ["Snow piles up on your windows and taskbar. Give a window a shake to send it flying.","Сніг лягає на вікна й панель завдань. Струси вікно, і сніг посиплеться вниз.","Снег ложится на окна и панель задач. Встряхни окно, и сугроб осыплется."],
     "hero.platform": ["Free · Windows 10 & 11, x64","Безкоштовно · Windows 10 і 11, x64","Бесплатно · Windows 10 и 11, x64"],
     "demo.label": ["Interactive demo","Інтерактивне демо","Интерактивное демо"],
@@ -134,9 +135,14 @@ const DesktopSnowI18n = (() => {
   "Скоро"
  ],
  "mac.page.title": [
-  "Desktop Snow · macOS",
-  "Desktop Snow · macOS",
-  "Desktop Snow · macOS"
+  "Desktop Snow — macOS Preview",
+  "Desktop Snow — демо для macOS",
+  "Desktop Snow — демо для macOS"
+ ],
+ "mac.page.description": [
+  "Try the interactive Desktop Snow macOS preview, with snowfall on a Finder window and the Dock. The native Mac edition is coming soon.",
+  "Спробуй інтерактивне демо Desktop Snow для macOS зі снігом на вікні Finder і Dock. Версія програми для Mac — незабаром.",
+  "Попробуй интерактивное демо Desktop Snow для macOS со снегом на окне Finder и Dock. Версия приложения для Mac — скоро."
  ],
  "mac.hero.lead": [
   "Fresh snow for your windows and Dock. Give the title bar a shake, or brush the powder away.",
