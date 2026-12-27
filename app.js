@@ -7,10 +7,9 @@ const DONATE_URL = 'https://ko-fi.com/yourname';
   const REPO = 'pusdy40k1337/desktop-snow';
   const RELEASES = 'https://github.com/' + REPO + '/releases';
   const mac = document.documentElement.dataset?.platform === 'macos';
-  const API = 'https://api.github.com/repos/' + REPO + '/releases' + (mac ? '?per_page=100' : '/latest');
-  const CACHE_KEY = 'desktop-snow-release-v4-' + (mac ? 'macos' : 'windows');
-  const MAC_FILE = 'DesktopSnow-macOS-universal.zip';
-  const MAC_TAG = 'v1.2.0-mac-pre';
+  const API = 'https://api.github.com/repos/' + REPO + '/releases/latest';
+  const CACHE_KEY = 'desktop-snow-release-v5-windows';
+  const SHIPPED_TAG = 'v1.4.0';
   const CACHE_TTL = 15 * 60 * 1000;
 
   function each(selector, action) {
@@ -30,30 +29,41 @@ const DONATE_URL = 'https://ko-fi.com/yourname';
     const tag = release.tag_name;
     if (typeof tag !== 'string' || tag.length > 64 || !/^v\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/.test(tag)) return null;
     const pick = name => release.assets.map(a => validateAsset(a, tag, name)).find(Boolean);
-    if (mac) {
-      const primary = pick(MAC_FILE);
-      return primary ? { tag, primary, prerelease: release.prerelease } : null;
-    }
     if (release.prerelease || !/^v\d+\.\d+\.\d+$/.test(tag)) return null;
     const version = tag.slice(1), exe = pick('DesktopSnow-Setup-' + version + '.exe');
     const zip = pick('DesktopSnow-' + version + '-win64.zip');
     return exe || zip ? { tag, primary: exe || zip, zip: exe && zip, prerelease: false } : null;
   }
 
-  // Verified public binaries stay usable offline or when the unauthenticated API is limited.
-  // Never use Windows binaries bundled with a Mac prerelease.
+  function isCurrentOrNewer(tag) {
+    const version = s => s.slice(1).split('.').map(Number);
+    const a = version(tag), b = version(SHIPPED_TAG);
+    for (let i = 0; i < b.length; i++) {
+      if (a[i] !== b[i]) return a[i] > b[i];
+    }
+    return true;
+  }
+
+  // This verified public snapshot remains usable if the unauthenticated API
+  // is limited, temporarily stale or returns a Mac-only release as latest.
+  // It must be kept in sync with the published Windows release.
   function shippedRelease() {
-    const tag = mac ? MAC_TAG : 'v1.3.4';
-    const asset = (name,size) => ({name, size, state:'uploaded', browser_download_url:RELEASES+'/download/'+tag+'/'+name});
-    return selectRelease({tag_name:tag, draft:false, prerelease:mac, assets:mac ? [asset(MAC_FILE,673511)] :
-      [asset('DesktopSnow-Setup-1.3.4.exe',2630083), asset('DesktopSnow-1.3.4-win64.zip',769566)]});
+    const tag = SHIPPED_TAG, version = tag.slice(1);
+    // Sizes are displayed only from validated API metadata. The fallback
+    // deliberately invents no file size and is reconstructed from local URLs.
+    const asset = name => ({name, state: 'uploaded',
+      browser_download_url: RELEASES + '/download/' + tag + '/' + name});
+    return { tag, primary: asset('DesktopSnow-Setup-' + version + '.exe'),
+      zip: asset('DesktopSnow-' + version + '-win64.zip'), prerelease: false, snapshot: true };
   }
 
   function readCache() {
     try {
       const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY));
       if (cached && Number.isFinite(cached.at) && cached.at <= Date.now() && Date.now() - cached.at < CACHE_TTL) {
-        return selectRelease({tag_name:cached.tag, draft:false, prerelease:cached.prerelease, assets:[cached.primary,cached.zip]});
+        if (cached.snapshot === true && cached.tag === SHIPPED_TAG) return shippedRelease();
+        const release = selectRelease({tag_name:cached.tag, draft:false, prerelease:cached.prerelease, assets:[cached.primary,cached.zip]});
+        return release && isCurrentOrNewer(release.tag) ? release : null;
       }
     } catch (_) {
       // A private browsing profile may disallow storage; use the API instead.
@@ -74,22 +84,10 @@ const DONATE_URL = 'https://ko-fi.com/yourname';
       const latest = await fetch(API, options);
       // Do not automatically downgrade when the current release cannot be validated.
       if (!latest.ok) return shippedRelease();
-      const data = await latest.json();
-      if (!mac) return selectRelease(data);
-      // GitHub's list is newest first. Skip drafts and Windows-only releases.
-      if (!Array.isArray(data)) return null;
-      let page = data, number = 1;
-      while (true) {
-        for (const record of page) {
-          const release = selectRelease(record);
-          if (release) return release;
-        }
-        if (page.length < 100) return shippedRelease();
-        const next = await fetch(API + '&page=' + ++number, options);
-        if (!next.ok) return shippedRelease();
-        page = await next.json();
-        if (!Array.isArray(page)) return null;
-      }
+      const release = selectRelease(await latest.json());
+      // A stale cached response must never send the visitor back to an older
+      // Windows build, and a Mac-only global latest cannot advertise Windows.
+      return release && isCurrentOrNewer(release.tag) ? release : shippedRelease();
     } catch (_) {
       // Use the verified platform-specific snapshot when GitHub is unreachable.
       return shippedRelease();
@@ -99,7 +97,7 @@ const DONATE_URL = 'https://ko-fi.com/yourname';
   }
 
   const { t, locale } = DesktopSnowI18n;
-  let currentRelease = shippedRelease();
+  let currentRelease = mac ? null : shippedRelease();
 
   function formatSize(bytes) {
     const number = (value, digits = 0) => new Intl.NumberFormat(locale(), {
@@ -112,14 +110,14 @@ const DONATE_URL = 'https://ko-fi.com/yourname';
   }
 
   function renderRelease() {
+    if (mac) return; // the Mac preview has no native download or release query
     const release = currentRelease;
     const primary = release?.primary;
     const zip = release?.zip;
     each('[data-release-exe]', link => {
-      link.href = primary ? primary.browser_download_url : (mac ? RELEASES + '/tag/' + MAC_TAG : RELEASES);
+      link.href = primary ? primary.browser_download_url : RELEASES;
       const label = link.querySelector('[data-release-exe-label]');
-      const key = mac ? (primary ? (release.prerelease ? 'mac.getPre' : 'mac.getStable') : 'mac.fallback')
-                      : (primary ? 'downloads.direct' : 'downloads.fallback');
+      const key = primary ? 'downloads.direct' : 'downloads.fallback';
       if (label) label.textContent = t(key);
     });
     each('[data-release-zip]', link => {
@@ -128,11 +126,12 @@ const DONATE_URL = 'https://ko-fi.com/yourname';
       else link.removeAttribute('href');
     });
     each('[data-release-meta]', el => {
-      el.textContent = primary ? release.tag + ' · ' + (mac ? 'ZIP · ' : '') + formatSize(primary.size) : '';
+      el.textContent = primary ? release.tag + (Number.isSafeInteger(primary.size) && primary.size > 0 ?
+        ' · ' + formatSize(primary.size) : '') : '';
       el.hidden = !release;
     });
     each('[data-release-index]', link => { link.href = RELEASES; });
-    each('[data-release-verify]', link => { link.href = release ? RELEASES + '/tag/' + release.tag : (mac ? RELEASES + '/tag/' + MAC_TAG : RELEASES); });
+    each('[data-release-verify]', link => { link.href = release ? RELEASES + '/tag/' + release.tag : RELEASES; });
   }
 
   async function initRelease() {
@@ -170,7 +169,7 @@ const DONATE_URL = 'https://ko-fi.com/yourname';
     });
     each('[data-donate-status]', el => { el.hidden = donateReady; });
 
-    initRelease();
+    if (!mac) initRelease();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

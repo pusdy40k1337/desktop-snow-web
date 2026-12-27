@@ -35,9 +35,9 @@ class Pages(http.server.SimpleHTTPRequestHandler):
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Pages, directory=checkout))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 base = f'http://127.0.0.1:{server.server_port}/desktop-snow-web/'
-tag, exe = 'v1.3.4', 'DesktopSnow-Setup-1.3.4.exe'
+tag, exe = 'v1.4.0', 'DesktopSnow-Setup-1.4.0.exe'
 windows = {'tag_name': tag, 'draft': False, 'prerelease': False, 'assets': [{
-    'name': exe, 'state': 'uploaded', 'size': 2630083,
+    'name': exe, 'state': 'uploaded', 'size': 2000000,
     'browser_download_url': f'https://github.com/pusdy40k1337/desktop-snow/releases/download/{tag}/{exe}'
 }]}
 
@@ -54,7 +54,16 @@ with sync_playwright() as playwright:
         page.wait_for_selector('body.enhanced')
         page.wait_for_selector('.mac-walls[data-wallpaper=winter-yosemite]')
         assert not page.locator('.edition-picker').is_visible()
-        assert page.locator('.primary').get_attribute('href').endswith('DesktopSnow-macOS-universal.zip')
+        soon = page.locator('.download button[data-mac-coming-soon]')
+        assert soon.is_visible() and soon.is_disabled()
+        assert soon.inner_text() == 'Coming soon'
+        assert page.locator('[data-release-exe],[data-release-zip],[data-release-index],[data-release-verify]').count() == 0
+        file_menu = page.locator('.menu-commands details').filter(has=page.locator('summary[data-i18n="mac.file"]'))
+        file_menu.locator('summary').click()
+        assert file_menu.locator('[data-mac-coming-soon]').is_disabled()
+        assert file_menu.locator('[data-mac-coming-soon]').inner_text() == 'Coming soon'
+        assert file_menu.locator('a').get_attribute('href') == 'https://github.com/pusdy40k1337/desktop-snow'
+        page.keyboard.press('Escape')
 
         dock = page.locator('.task-center')
         apps = dock.locator('[data-dock-app]')
@@ -87,12 +96,18 @@ with sync_playwright() as playwright:
         page.locator('#start').click()
         assert page.locator('#mac-snow-panel').is_visible()
         page.keyboard.press('Escape')
+        # Theme and wallpaper controls also work in reduced-motion mode.
+        # Disable animations for this sub-check; magnification was tested above
+        # with the standard animation clock.
+        page.emulate_media(reduced_motion='reduce')
         gear.click()
         page.wait_for_selector('#personalization[data-open]')
         page.locator('input[name=appearance][value=dark]').check()
-        page.locator('input[name=wallpaper][value=arctic-night]').check()
+        page.wait_for_selector('html[data-theme=dark]')
+        page.locator('.wall-choices label').filter(has=page.locator('input[value=arctic-night]')).click()
         page.wait_for_selector('.mac-walls[data-wallpaper=arctic-night]')
         page.keyboard.press('Escape')
+        page.emulate_media(reduced_motion='no-preference')
 
         page.locator('#center').click()
         assert page.locator('#center').get_attribute('aria-pressed') == 'true'

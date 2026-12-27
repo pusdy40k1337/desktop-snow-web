@@ -10,7 +10,10 @@
     const url = new URL(location.href);
     url.searchParams.set('platform', edition); url.hash = ''; link.href = url.href;
   }
-  if (!mac) return;
+  if (!mac) {
+    all('[data-mac-coming-soon]').forEach(el => el.remove());
+    return;
+  }
   const {t} = DesktopSnowI18n;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const parts = $('#mac-shell').content.cloneNode(true);
@@ -26,11 +29,17 @@
   $('.story li:nth-child(1)').dataset.i18n = 'mac.feature.dock';
   $('.story li:nth-child(2)').dataset.i18n = 'mac.feature.windows';
   $('.story li:nth-child(3)').dataset.i18n = 'mac.feature.settings';
-  const alert = $('#smartscreen a');
-  alert.setAttribute('data-release-verify','');
-  alert.href = 'https://github.com/pusdy40k1337/desktop-snow/releases/tag/v1.2.0-mac-pre';
+  // Availability is explicit throughout Finder, menus and FAQ. Do not leave
+  // the Windows download controls or an old Mac prerelease in the active UI.
+  all('[data-release-exe],[data-release-zip],[data-release-meta],[data-release-index]').forEach(el => el.remove());
+  $('#smartscreen a').remove();
+  for (const link of all('[data-release-verify]')) {
+    link.removeAttribute('data-release-verify');
+    link.href = 'https://github.com/pusdy40k1337/desktop-snow';
+    link.dataset.i18n = 'faq.source';
+  }
   $('#grip span').textContent = 'Finder'; $('#grip').tabIndex = -1;
-  $('#grip use').setAttribute('href','#folder'); $('.primary use').setAttribute('href','#down');
+  $('#grip use').setAttribute('href','#folder');
   $('footer small').textContent = 'Desktop Snow · macOS';
   for(const icon of all('.faq-toggle')){
     const [line,stem]=icon.querySelectorAll('path');line.setAttribute('d','m9 5 7 7-7 7');stem?.remove();
@@ -207,12 +216,12 @@
   const menus=all('details',menu).filter(m=>m.id!=='snow-tray');
   for(const m of menus){
     m.addEventListener('toggle',()=>{if(m.open)menus.filter(other=>m!==other).forEach(other=>other.open=false)});
-    for(const target of all('.mac-menu a,.mac-menu button',m))target.addEventListener('click',()=>{
+    for(const target of all('.mac-menu a[href],.mac-menu button:not([disabled])',m))target.addEventListener('click',()=>{
       m.open=false;if(target.dataset.macAction)mainAction(target.dataset.macAction);
     });
     m.addEventListener('keydown',e=>{
       if(!['ArrowDown','ArrowUp'].includes(e.key))return;
-      const commands=all('button,a',m);if(!commands.length)return;
+      const commands=all('.mac-menu button:not([disabled]),.mac-menu a[href]',m);if(!commands.length)return;
       e.preventDefault();m.open=true;const cur=commands.indexOf(document.activeElement);
       commands[cur<0?(e.key==='ArrowDown'?0:commands.length-1):(cur+(e.key==='ArrowDown'?1:-1)+commands.length)%commands.length].focus();
     });

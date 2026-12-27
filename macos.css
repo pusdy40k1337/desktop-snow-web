@@ -74,6 +74,12 @@
 :root[data-platform=macos] .primary{min-height:37px;padding:8px 14px;line-height:1.25;gap:8px;font-size:14px;font-weight:600;border-radius:8px;background:linear-gradient(#1286fa,#0870de);border:1px solid #005fc3;box-shadow:inset 0 1px 0 #ffffff32,0 1px 2px #18304d29}
 :root[data-platform=macos] .primary:hover{background:#086dd5}
 :root[data-platform=macos] .primary:active{background:#055fbf}
+/* Before either deferred script runs, show only the selected edition's
+   availability. A disabled native button is not a download link. */
+:root:not([data-platform=macos]) [data-mac-coming-soon]{display:none!important}
+:root[data-platform=macos] :is([data-release-exe],[data-release-zip],[data-release-meta],[data-release-index]){display:none!important}
+:root[data-platform=macos] .download{grid-template-columns:1fr}
+:root[data-platform=macos] .primary:disabled{background:linear-gradient(#687c91,#4e6479);border-color:#52687e;box-shadow:inset 0 1px 0 #ffffff24;cursor:default;opacity:1}
 [data-platform=macos] .meta{font-size:11px;line-height:1.45;color:var(--mac-secondary);gap:1px 7px;margin-top:10px}
 [data-platform=macos] .demo-actions{font-size:11px;line-height:1.4;color:var(--mac-secondary);gap:0 5px;margin:14px 0 0}
 [data-platform=macos] .demo-actions button{color:var(--mac-tint);min-height:22px}
@@ -117,7 +123,8 @@
 .mac-menu a,.mac-menu button,[data-platform=macos] .languages button{
  display:flex;align-items:center;gap:8px;min-height:26px;padding:4px 9px;font:500 13px/1.28 var(--mac-font);text-align:left;text-decoration:none;color:inherit;border-radius:4px
 }
-.mac-menu :is(a,button):hover,.mac-menu :is(a,button):focus-visible,[data-platform=macos] .languages button:hover,[data-platform=macos] .languages button:focus-visible{background:var(--mac-blue);color:white;outline:none}
+.mac-menu :is(a[href],button:not([disabled])):hover,.mac-menu :is(a[href],button:not([disabled])):focus-visible,[data-platform=macos] .languages button:hover,[data-platform=macos] .languages button:focus-visible{background:var(--mac-blue);color:white;outline:none}
+.mac-menu button:disabled{color:var(--mac-secondary);cursor:default;opacity:1}
 [data-platform=macos] .languages button[aria-pressed=true]{font-weight:700}
 [data-platform=macos] .languages button span{color:inherit;opacity:.75}
 .mac-menubar details[open] :is(.mac-menu,.languages){animation:pop-menu 160ms var(--mac-ease)}

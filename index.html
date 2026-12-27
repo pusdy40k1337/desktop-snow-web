@@ -27,10 +27,10 @@
  <link rel="icon" href="favicon.ico">
  <link rel="stylesheet" href="style.css?v=security2">
  <link rel="stylesheet" href="windows.css?v=11-faq-motion">
- <link rel="stylesheet" href="macos.css?v=3">
- <script defer src="i18n.js?v=mac-polish-2"></script>
- <script defer src="macos.js?v=3"></script>
- <script defer src="app.js?v=desktop-editions-1"></script>
+ <link rel="stylesheet" href="macos.css?v=4">
+ <script defer src="i18n.js?v=release-140"></script>
+ <script defer src="macos.js?v=4"></script>
+ <script defer src="app.js?v=release-140"></script>
  <script defer src="snow.js?v=mac-polish-1"></script>
  <script defer src="desk.js?v=mac-polish-1"></script>
 </head>
@@ -89,7 +89,8 @@
       <p class="lead" data-i18n="hero.lead">Snow piles up on your windows and taskbar. Give a window a shake to send it flying.</p>
       <div class="download">
        <a class="primary" data-release-exe href="https://github.com/pusdy40k1337/desktop-snow/releases"><svg class="i" aria-hidden="true"><use href="#win"/></svg><span data-release-exe-label>View Windows downloads</span></a>
-       <a data-release-zip hidden>Portable ZIP</a>
+       <a data-release-zip data-i18n="downloads.portable" hidden>Portable ZIP</a>
+       <button type="button" class="primary" data-mac-coming-soon disabled><svg class="i" aria-hidden="true"><use href="#mac"/></svg><span data-i18n="mac.comingSoon">Coming soon</span></button>
       </div>
       <div class="meta"><span data-i18n="hero.platform">Free · Windows 10 &amp; 11, x64</span><span data-release-meta hidden></span></div>
       <div class="demo-actions" hidden>
@@ -230,7 +231,7 @@
   <nav class="menu-commands" aria-label="Finder">
    <details><summary class="menu-mark" aria-label="Desktop Snow"><svg class="i" aria-hidden="true"><use href="#mac"/></svg></summary><div class="mac-menu"><button type="button" data-mac-action="finder" data-i18n="mac.about">About Desktop Snow</button><hr><button type="button" data-mac-action="appearance" data-i18n="theme.personalize">Personalization</button></div></details>
    <button id="finder-open" type="button">Finder</button>
-   <details><summary data-i18n="mac.file">File</summary><div class="mac-menu"><button type="button" data-mac-action="finder" data-i18n="mac.showFinder">Show Finder</button><hr><a data-release-exe href="https://github.com/pusdy40k1337/desktop-snow/releases/tag/v1.2.0-mac-pre"><span data-release-exe-label>Download for macOS</span></a><a data-release-verify data-i18n="mac.notes">Release notes</a></div></details>
+   <details><summary data-i18n="mac.file">File</summary><div class="mac-menu"><button type="button" data-mac-action="finder" data-i18n="mac.showFinder">Show Finder</button><hr><button type="button" data-mac-coming-soon disabled data-i18n="mac.comingSoon">Coming soon</button><a href="https://github.com/pusdy40k1337/desktop-snow" data-i18n="faq.source">Source on GitHub</a></div></details>
    <details><summary data-i18n="mac.view">View</summary><div class="mac-menu"><button type="button" data-mac-action="appearance" data-i18n="theme.personalize">Personalization</button><button type="button" data-mac-action="snow" data-i18n="tray.settings">Snow options</button></div></details>
    <details><summary data-i18n="mac.help">Help</summary><div class="mac-menu"><a href="#features" data-i18n="mac.guide">Field guide</a><a href="#faq" data-i18n="nav.faq">Questions</a></div></details>
   </nav>

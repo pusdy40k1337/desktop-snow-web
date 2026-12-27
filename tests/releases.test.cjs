@@ -7,13 +7,13 @@ const { test } = require('node:test');
 const script = ['i18n.js', 'app.js'].map(file => readFileSync(join(__dirname, '..', file), 'utf8')).join('\n');
 const api = 'https://api.github.com/repos/pusdy40k1337/desktop-snow/releases';
 const releases = 'https://github.com/pusdy40k1337/desktop-snow/releases';
-const asset = (name, tag = 'v1.3.3') => ({
+const asset = (name, tag = 'v1.4.0') => ({
   name, state:'uploaded', size: 2 * 1024 * 1024, browser_download_url: releases + '/download/' + tag + '/' + name
 });
 const legacy = asset('DesktopSnow.exe');
-const installer = asset('DesktopSnow-Setup-1.3.3.exe');
-const zip = asset('DesktopSnow-1.3.3-win64.zip');
-const release = { draft:false, prerelease:false, tag_name: 'v1.3.3', assets: [legacy, zip, installer] };
+const installer = asset('DesktopSnow-Setup-1.4.0.exe');
+const zip = asset('DesktopSnow-1.4.0-win64.zip');
+const release = { draft:false, prerelease:false, tag_name: 'v1.4.0', assets: [legacy, zip, installer] };
 const response = (status, data) => ({ status, ok: status === 200, json: async () => data });
 
 async function openPage(fetch, storage = new Map(), prefs = new Map(), platform = 'windows') {
@@ -31,6 +31,7 @@ async function openPage(fetch, storage = new Map(), prefs = new Map(), platform 
   }]));
   const doc = { lang: 'en', dataset: {platform} };
   const title = { dataset: { i18n: 'hero.lead' } };
+  const status = { dataset: { i18n: 'mac.comingSoon' } };
   const image = { alt: '', getAttribute: () => 'features.alt', setAttribute(name, value) { this[name] = value; } };
   runInNewContext(script, {
     document: {
@@ -40,7 +41,7 @@ async function openPage(fetch, storage = new Map(), prefs = new Map(), platform 
       querySelectorAll(selector) {
         const key = selector.match(/^\[data-(?:release-)?(.+)\]$/)?.[1];
         if (key === 'setlang') return Object.values(langButtons);
-        if (key === 'i18n') return [title];
+        if (key === 'i18n') return [title,status];
         if (key === 'i18n-alt') return [image];
         return nodes[key] ? [nodes[key]] : [];
       }
@@ -50,7 +51,7 @@ async function openPage(fetch, storage = new Map(), prefs = new Map(), platform 
     fetch, AbortController, setTimeout, clearTimeout, URL
   });
   await new Promise(setImmediate);
-  return { nodes, storage, prefs, doc, langButtons, title, image };
+  return { nodes, storage, prefs, doc, langButtons, title, status, image };
 }
 
 const macFile = asset('DesktopSnow-macOS-universal.zip','v1.2.0-mac-pre');
@@ -60,8 +61,8 @@ test('Windows uses uploaded Setup and portable from stable, verifies tag and rev
   const {nodes,storage}=await openPage(fetch);
   assert.equal(nodes.exe.href,installer.browser_download_url);
   assert.equal(nodes.zip.href,zip.browser_download_url);
-  assert.equal(nodes.meta.textContent,'v1.3.3 · 2.0\u00a0MB');
-  assert.equal(nodes.verify.href,releases+'/tag/v1.3.3');
+  assert.equal(nodes.meta.textContent,'v1.4.0 · 2.0\u00a0MB');
+  assert.equal(nodes.verify.href,releases+'/tag/v1.4.0');
   assert.equal(nodes.index.href,releases);
   assert.equal(nodes.donate.attrs['aria-disabled'],'true');
   await openPage(fetch,storage);
@@ -79,43 +80,66 @@ test('rejects invalid URLs, draft/preview Windows binaries and mismatched names'
     macRelease,{...release,assets:[legacy]}
   ]){
     const {nodes}=await openPage(async()=>response(200,bad));
-    assert.equal(nodes.exe.href,releases);assert.equal(nodes.zip.hidden,true);
+    assert.equal(nodes.exe.href,installer.browser_download_url);assert.equal(nodes.zip.href,zip.browser_download_url);
   }
 });
-test('Mac looks past newer Windows tags, never offers their ZIP, and separates cache keys',async()=>{
-  const storage=new Map();
-  await openPage(async()=>response(200,release),storage);
-  const fetch=async url=>{assert.equal(url,api+'?per_page=100');return response(200,[release,macRelease]);};
-  const {nodes}=await openPage(fetch,storage,new Map(),'macos');
-  assert.equal(nodes.exe.href,macFile.browser_download_url);
-  assert.equal(nodes.exe.label.textContent,'Download macOS prerelease');
-  assert.equal(nodes.zip.hidden,true);assert.equal(nodes.verify.href,releases+'/tag/'+macRelease.tag_name);
-  assert.equal(storage.size,2);
-  assert.equal((await openPage(()=>assert.fail('cache hit'),storage,new Map(),'macos')).nodes.exe.href,macFile.browser_download_url);
+test('Mac does not query, cache or expose any release, regardless of API or cached data',async()=>{
+  const storage=new Map(), prefs=new Map();
+  await openPage(async()=>response(200,release),storage,prefs);
+  const before=Array.from(storage.entries());
+  for(const reply of [macRelease, release,
+      {...release,tag_name:'v2.0.0',assets:[asset(macFile.name,'v2.0.0')]}]){
+    let calls=0;
+    const {nodes,status}=await openPage(async()=>{calls++;return response(200,reply);},storage,prefs,'macos');
+    assert.equal(calls,0);assert.equal(nodes.exe.href,'#');assert.equal(status.textContent,'Coming soon');
+    assert.deepEqual(Array.from(storage.entries()),before);
+  }
 });
-test('future published stable universal Mac release replaces prerelease and changes the label',async()=>{
-  const newer=asset(macFile.name,'v2.0.0');
-  const {nodes}=await openPage(async()=>response(200,[{...release,tag_name:'v2.0.0',assets:[newer]},macRelease]),new Map(),new Map(),'macos');
-  assert.equal(nodes.exe.href,newer.browser_download_url);assert.equal(nodes.exe.label.textContent,'Download for macOS');
-});
-test('verified platform-specific snapshot works when rate-limited or offline',async()=>{
+test('verified Windows snapshot works when rate-limited or offline, without publishing inaccurate sizes',async()=>{
   for (const fetch of [async()=>{throw Error('offline')},async()=>response(429)]) {
-    assert.equal((await openPage(fetch)).nodes.exe.href,releases+'/download/v1.3.4/DesktopSnow-Setup-1.3.4.exe');
-    assert.equal((await openPage(fetch,new Map(),new Map(),'macos')).nodes.exe.href,macFile.browser_download_url);
+    const {nodes}=await openPage(fetch);
+    assert.equal(nodes.exe.href,installer.browser_download_url);
+    assert.equal(nodes.zip.href,zip.browser_download_url);
+    assert.equal(nodes.meta.textContent,'v1.4.0');
+    assert.equal(nodes.verify.href,releases+'/tag/v1.4.0');
   }
 });
-test('switching locale preserves the current platform, asset and prerelease disclosure',async()=>{
-  const {nodes,prefs,doc,langButtons,title}=await openPage(async()=>response(200,[macRelease]),new Map(),new Map(),'macos');
-  langButtons.ua.click();assert.equal(doc.lang,'uk');assert.match(nodes.exe.label.textContent,/передреліз/);
+test('switching locale preserves platform and localizes the Mac availability',async()=>{
+  const {nodes,prefs,doc,langButtons,title,status}=await openPage(
+    ()=>assert.fail('Mac must not request releases'),new Map(),new Map(),'macos');
+  assert.equal(status.textContent,'Coming soon');
+  langButtons.ua.click();assert.equal(doc.lang,'uk');assert.equal(status.textContent,'Незабаром');
   assert.match(title.textContent,/Dock/);langButtons.ru.click();
-  assert.match(nodes.exe.label.textContent,/предрелиз/);assert.equal(nodes.exe.href,macFile.browser_download_url);
+  assert.equal(status.textContent,'Скоро');assert.equal(nodes.exe.href,'#');
   assert.equal(prefs.get('ds_lang'),'ru');
 });
+test('stale API/cache and Mac-only latest never downgrade the published Windows link',async()=>{
+  const oldTag='v1.3.4', oldAssets=[asset('DesktopSnow-Setup-1.3.4.exe',oldTag),asset('DesktopSnow-1.3.4-win64.zip',oldTag)];
+  const old={...release,tag_name:oldTag,assets:oldAssets};
+  const storage=new Map([['desktop-snow-release-v5-windows',JSON.stringify({
+    at: Date.now(), tag:oldTag, prerelease:false, primary:oldAssets[0], zip:oldAssets[1]
+  })]]);
+  let calls=0;
+  const {nodes}=await openPage(async()=>{calls++;return response(200,old);},storage);
+  assert.equal(calls,1);assert.equal(nodes.exe.href,installer.browser_download_url);
+  const macLatest={...release,tag_name:'v2.0.0',assets:[asset(macFile.name,'v2.0.0')]};
+  assert.equal((await openPage(async()=>response(200,macLatest))).nodes.exe.href,installer.browser_download_url);
+});
+test('a newer valid stable Windows release still supersedes the shipped snapshot',async()=>{
+  const tag='v1.5.0',newExe=asset('DesktopSnow-Setup-1.5.0.exe',tag),newZip=asset('DesktopSnow-1.5.0-win64.zip',tag);
+  const {nodes}=await openPage(async()=>response(200,{...release,tag_name:tag,assets:[newExe,newZip]}));
+  assert.equal(nodes.exe.href,newExe.browser_download_url);
+  assert.equal(nodes.zip.href,newZip.browser_download_url);
+  assert.equal(nodes.verify.href,releases+'/tag/'+tag);
+});
 
-test('Mac can find its newest asset beyond the first page of Windows-only releases',async()=>{
-  const calls=[];
-  const {nodes}=await openPage(async url=>{
-    calls.push(url);return response(200,url.endsWith('&page=2')?[macRelease]:Array(100).fill(release));
-  },new Map(),new Map(),'macos');
-  assert.equal(calls.length,2);assert.equal(nodes.exe.href,macFile.browser_download_url);
+test('offline snapshot cache never trusts stored download URLs',async()=>{
+  const storage=new Map();
+  await openPage(async()=>response(429),storage);
+  const [key]=storage.keys(),record=JSON.parse(storage.get(key));
+  record.primary.browser_download_url='https://example.org/file.exe';
+  storage.set(key,JSON.stringify(record));
+  const {nodes}=await openPage(()=>assert.fail('fresh fallback cache'),storage);
+  assert.equal(nodes.exe.href,installer.browser_download_url);
+  assert.equal(nodes.meta.textContent,'v1.4.0');
 });

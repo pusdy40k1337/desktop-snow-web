@@ -30,6 +30,7 @@ const DesktopSnowI18n = (() => {
     "downloads.direct": ['Download for Windows', 'Завантажити для Windows', 'Скачать для Windows'],
     "downloads.index": ['GitHub Releases', 'Релізи на GitHub', 'Релизы на GitHub'],
     "downloads.zip": ['ZIP', 'ZIP', 'ZIP'],
+    "downloads.portable": ['Portable ZIP', 'Портативний ZIP', 'Портативный ZIP'],
     "faq.hash.question": ["How do I verify my download?", "Як перевірити завантажений файл?", "Как проверить скачанный файл?"],
     "hero.line1": ["Let it snow.", "Хай іде сніг.", "Пусть идёт снег."],
     "nav.language": ['Language', 'Мова', 'Язык'],
@@ -106,11 +107,6 @@ const DesktopSnowI18n = (() => {
   "Довідка",
   "Помощь"
  ],
- "mac.notes": [
-  "Release notes",
-  "Нотатки до релізу",
-  "Заметки к релизу"
- ],
  "mac.favorites": [
   "Favorites",
   "Обране",
@@ -131,30 +127,10 @@ const DesktopSnowI18n = (() => {
   "Місця",
   "Места"
  ],
- "mac.getPre": [
-  "Download macOS prerelease",
-  "Завантажити для macOS (передреліз)",
-  "Скачать для macOS (предрелиз)"
- ],
- "mac.getStable": [
-  "Download for macOS",
-  "Завантажити для macOS",
-  "Скачать для macOS"
- ],
- "mac.fallback": [
-  "View macOS releases",
-  "Переглянути релізи для macOS",
-  "К релизам для macOS"
- ],
- "mac.releasePre": [
-  "Prerelease",
-  "Передреліз",
-  "Предрелиз"
- ],
- "mac.releaseStable": [
-  "Stable release",
-  "Стабільний реліз",
-  "Стабильный релиз"
+ "mac.comingSoon": [
+  "Coming soon",
+  "Незабаром",
+  "Скоро"
  ],
  "mac.page.title": [
   "Desktop Snow · macOS",
@@ -207,9 +183,9 @@ const DesktopSnowI18n = (() => {
   "Всё в строке меню"
  ],
  "mac.features.lead": [
-  "Open the snowflake in the Mac menu bar to pause snowfall, place decorations or change your settings.",
-  "Натисни сніжинку в смузі меню Mac, щоб призупинити снігопад, розмістити прикраси чи відкрити налаштування.",
-  "Нажми на снежинку в строке меню Mac, чтобы приостановить снегопад, расставить украшения или открыть настройки."
+  "Explore the interactive Mac preview. The snowflake in the menu bar opens the snowfall controls.",
+  "Досліди інтерактивне демо для Mac. Сніжинка в смузі меню відкриває керування снігопадом.",
+  "Попробуй интерактивное демо для Mac. Снежинка в строке меню открывает управление снегопадом."
  ],
  "mac.snowman.body": [
   "Stack three snowballs to make a snowman.",
@@ -222,19 +198,19 @@ const DesktopSnowI18n = (() => {
   "Смотри, как снег накапливается на верхнем крае Dock."
  ],
  "mac.faq.platform.question": [
-  "Does it work on my Mac?",
-  "Чи працює програма на моєму Mac?",
-  "Подойдёт ли сборка для моего Mac?"
+  "Which Macs are you targeting?",
+  "Для яких Mac готується програма?",
+  "Для каких Mac готовится приложение?"
  ],
  "mac.faq.platform.answer": [
-  "macOS 13 or later. One universal Mac build contains both Apple silicon (arm64) and Intel (x86_64) versions.",
-  "Потрібна macOS 13 або новіша. Універсальна збірка містить версії для Apple silicon (arm64) та Intel (x86_64).",
-  "Требуется macOS 13 или новее. В универсальной сборке есть версии для Apple silicon (arm64) и Intel (x86_64)."
+  "The macOS edition targets macOS 13 or later, on Apple silicon and Intel. The release is coming soon.",
+  "Версія для Mac готується для macOS 13 і новіших систем, на Apple silicon та Intel. Реліз — незабаром.",
+  "Версия для Mac готовится для macOS 13 и новее, на Apple silicon и Intel. Релиз — скоро."
  ],
  "mac.faq.install.question": [
-  "How do I install the Mac build?",
-  "Як встановити збірку для Mac?",
-  "Как установить сборку для Mac?"
+  "Can I get the Mac edition now?",
+  "Чи можна вже отримати версію для Mac?",
+  "Можно ли уже получить версию для Mac?"
  ],
  "mac.faq.smartscreen.question": [
   "Does it need Screen Recording access?",
@@ -242,19 +218,19 @@ const DesktopSnowI18n = (() => {
   "Нужен ли доступ к записи экрана?"
  ],
  "mac.faq.smartscreen.answer": [
-  "No permission is needed for desktop or Dock snow. To let snow follow real window edges, you can allow Screen Recording in your Mac’s privacy settings.",
-  "Для снігу на робочому столі та Dock дозвіл не потрібен. Щоб сніг збирався й на краях вікон, можна дозволити запис екрана в параметрах приватності Mac.",
-  "Для снега на рабочем столе и Dock разрешение не нужно. Чтобы снег накапливался и на краях окон, можно разрешить запись экрана в настройках конфиденциальности Mac."
+  "This browser preview needs no screen access. In the Mac edition, desktop and Dock snow need no permission; Screen Recording is optional for snow on real window edges.",
+  "Демо в браузері не потребує доступу до екрана. У версії для Mac сніг на робочому столі й Dock не потребує дозволу; для снігу на краях справжніх вікон запис екрана необов’язковий.",
+  "Демо в браузере не запрашивает доступ к экрану. В версии для Mac снегу на рабочем столе и Dock разрешение не нужно; для снега на краях реальных окон запись экрана необязательна."
  ],
- "mac.faq.smartscreen.link": [
-  "Mac release notes",
-  "Нотатки до релізу для Mac",
-  "Заметки к релизу для Mac"
+ "mac.faq.hash.question": [
+  "Where can I follow development?",
+  "Де стежити за розробкою?",
+  "Где следить за разработкой?"
  ],
  "mac.faq.hash.answer": [
-  "Use the official release page to check that the published filename and SHA-256 match your download.",
-  "Звір назву файлу та його SHA-256 із даними на офіційній сторінці релізу.",
-  "Сверь имя файла и его SHA-256 с данными на официальной странице релиза."
+  "Follow the project on GitHub for updates about Desktop Snow.",
+  "Стеж за проєктом на GitHub, щоб дізнаватися новини Desktop Snow.",
+  "Следи за проектом на GitHub, чтобы узнавать новости Desktop Snow."
  ]
 });
   Object.assign(copy,{
@@ -309,9 +285,9 @@ const DesktopSnowI18n = (() => {
     "Клавиши приложения"
   ],
   "mac.keysNote": [
-    "These shortcuts work in the installed Mac app, not in this browser.",
-    "Ці сполучення працюють у встановленій програмі для Mac, а не в браузері.",
-    "Эти сочетания работают в установленном приложении для Mac, а не в браузере."
+    "These shortcuts are for the Mac app, not the browser preview.",
+    "Ці сполучення призначені для програми для Mac, а не для демо в браузері.",
+    "Эти сочетания предназначены для приложения на Mac, а не для демо в браузере."
   ],
   "mac.webControls": [
     "Interactive demo",
@@ -334,9 +310,9 @@ const DesktopSnowI18n = (() => {
     "В настройках можно изменить параметры снегопада, украшений, мониторов и производительности."
   ],
   "mac.faq.install.answer": [
-    "Unpack the official universal ZIP, then unpack DesktopSnow.app.zip inside it. Move the app to Applications. The included README-macOS.txt explains first launch.",
-    "Розпакуй офіційний універсальний ZIP, а в ньому — DesktopSnow.app.zip. Перемісти програму в «Програми». Перший запуск описано в README-macOS.txt з архіву.",
-    "Распакуй официальный универсальный ZIP, а внутри него — DesktopSnow.app.zip. Перемести приложение в «Программы». Первый запуск описан в README-macOS.txt из архива."
+    "Not yet. This is an interactive preview of the macOS edition. Its download is coming soon.",
+    "Ще ні. Це інтерактивне демо версії для macOS. Завантаження буде доступне незабаром.",
+    "Пока нет. Это интерактивное демо версии для macOS. Загрузка будет доступна скоро."
   ],
   "mac.demo.taskMin": [
     "Minimize Finder to the Dock",
