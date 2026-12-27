@@ -18,6 +18,12 @@
 .primary:hover{background:#005497}
 .primary:active{background:#004579}
 .primary .i{width:16px;height:16px}
+/* Physical mobile devices show a status, not a Windows installer link. A
+   narrow desktop browser retains the complete original download controls. */
+:root:not([data-platform=windows][data-device=mobile]) [data-mobile-pc]{display:none!important}
+:root[data-platform=windows][data-device=mobile] :is([data-release-exe],[data-release-zip],[data-release-index],[data-release-verify]){display:none!important}
+:root[data-platform=windows][data-device=mobile] .download{grid-template-columns:1fr}
+:root[data-platform=windows][data-device=mobile] .primary[data-mobile-pc]:disabled{background:#53687d;color:#fff!important;cursor:default;opacity:1}
 .meta{color:#52606d;margin-top:13px;font-size:12px}
 .demo-actions{display:flex;align-items:center;gap:8px;margin:19px 0 -2px;color:#536477;font-size:12px}
 .demo-actions button{text-decoration:underline;text-underline-offset:3px;color:#084a85;min-height:26px}

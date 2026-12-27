@@ -28,6 +28,7 @@ const DesktopSnowI18n = (() => {
     "tray.snow": ["Snowfall","Снігопад","Снегопад"],
 
     "downloads.direct": ['Download for Windows', 'Завантажити для Windows', 'Скачать для Windows'],
+    "downloads.pcOnly": ['Available on PC', 'Доступно на ПК', 'Доступно на ПК'],
     "downloads.index": ['GitHub Releases', 'Релізи на GitHub', 'Релизы на GitHub'],
     "downloads.zip": ['ZIP', 'ZIP', 'ZIP'],
     "downloads.portable": ['Portable ZIP', 'Портативний ZIP', 'Портативный ZIP'],

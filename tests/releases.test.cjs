@@ -16,22 +16,24 @@ const zip = asset('DesktopSnow-1.4.0-win64.zip');
 const release = { draft:false, prerelease:false, tag_name: 'v1.4.0', assets: [legacy, zip, installer] };
 const response = (status, data) => ({ status, ok: status === 200, json: async () => data });
 
-async function openPage(fetch, storage = new Map(), prefs = new Map(), platform = 'windows') {
+async function openPage(fetch, storage = new Map(), prefs = new Map(), platform = 'windows', device = 'desktop') {
   const selectors = ['exe', 'zip', 'meta', 'index', 'verify', 'donate', 'donate-status'];
   const nodes = Object.fromEntries(selectors.map(id => [id, {
     attrs: {}, href: '#', hidden: false, label: {},
     querySelector() { return this.label; },
     removeAttribute(name) { delete this[name]; },
-    setAttribute(name, value) { this.attrs[name] = value; }
+    setAttribute(name, value) { this.attrs[name] = value; },
+    remove() { this.removed=true; delete this.href; }
   }]));
   const langButtons = Object.fromEntries(['en', 'ua', 'ru'].map(lang => [lang, {
     dataset: { setlang: lang }, attrs: {},
     setAttribute(name, value) { this.attrs[name] = value; },
     addEventListener(name, listener) { this[name] = listener; }
   }]));
-  const doc = { lang: 'en', dataset: {platform} };
+  const doc = { lang: 'en', dataset: {platform,device} };
   const title = { dataset: { i18n: 'hero.lead' } };
   const status = { dataset: { i18n: 'mac.comingSoon' } };
+  const pcStatus = { dataset: { i18n: 'downloads.pcOnly' }, remove() { this.removed=true; } };
   const image = { alt: '', getAttribute: () => 'features.alt', setAttribute(name, value) { this[name] = value; } };
   runInNewContext(script, {
     document: {
@@ -41,9 +43,10 @@ async function openPage(fetch, storage = new Map(), prefs = new Map(), platform 
       querySelectorAll(selector) {
         const key = selector.match(/^\[data-(?:release-)?(.+)\]$/)?.[1];
         if (key === 'setlang') return Object.values(langButtons);
-        if (key === 'i18n') return [title,status];
+        if (key === 'i18n') return pcStatus.removed ? [title,status] : [title,status,pcStatus];
+        if (key === 'mobile-pc') return pcStatus.removed ? [] : [pcStatus];
         if (key === 'i18n-alt') return [image];
-        return nodes[key] ? [nodes[key]] : [];
+        return nodes[key] && !nodes[key].removed ? [nodes[key]] : [];
       }
     },
     localStorage: { getItem: key => prefs.get(key) ?? null, setItem: (key, value) => prefs.set(key, value) },
@@ -51,7 +54,7 @@ async function openPage(fetch, storage = new Map(), prefs = new Map(), platform 
     fetch, AbortController, setTimeout, clearTimeout, URL
   });
   await new Promise(setImmediate);
-  return { nodes, storage, prefs, doc, langButtons, title, status, image };
+  return { nodes, storage, prefs, doc, langButtons, title, status, pcStatus, image };
 }
 
 const macFile = asset('DesktopSnow-macOS-universal.zip','v1.2.0-mac-pre');
@@ -142,4 +145,27 @@ test('offline snapshot cache never trusts stored download URLs',async()=>{
   const {nodes}=await openPage(()=>assert.fail('fresh fallback cache'),storage);
   assert.equal(nodes.exe.href,installer.browser_download_url);
   assert.equal(nodes.meta.textContent,'v1.4.0');
+});
+
+test('mobile Windows removes all release actions, keeps v1.4.0, localizes PC-only status and never reads API/cache',async()=>{
+  const storage=new Map();
+  await openPage(async()=>response(200,release),storage);
+  const before=Array.from(storage.entries());
+  const {nodes,pcStatus,langButtons,doc}=await openPage(
+    ()=>assert.fail('mobile must not query releases'),storage,new Map(),'windows','mobile');
+  assert.equal(pcStatus.textContent,'Available on PC');
+  assert.equal(nodes.meta.textContent,'v1.4.0');
+  for(const key of ['exe','zip','index','verify']){
+    assert.equal(nodes[key].removed,true);assert.equal(nodes[key].href,undefined);
+  }
+  langButtons.ua.click();assert.equal(doc.lang,'uk');assert.equal(pcStatus.textContent,'Доступно на ПК');
+  langButtons.ru.click();assert.equal(pcStatus.textContent,'Доступно на ПК');
+  assert.deepEqual(Array.from(storage.entries()),before);
+});
+test('forced Mac on mobile remains Coming soon, desktop Windows does not retain a mobile CTA',async()=>{
+  const macPage=await openPage(()=>assert.fail('Mac must not query releases'),new Map(),new Map(),'macos','mobile');
+  assert.equal(macPage.status.textContent,'Coming soon');assert.equal(macPage.pcStatus.removed,true);
+  const desktop=await openPage(async()=>response(200,release));
+  assert.equal(desktop.pcStatus.removed,true);
+  assert.equal(desktop.nodes.exe.href,installer.browser_download_url);
 });

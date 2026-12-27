@@ -53,8 +53,12 @@ ua = {
     'macos': ('MacIntel','Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36',0),
     'linux': ('Linux x86_64','Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36',0),
     'unknown': ('','UnknownBrowser/1.0',0),
+    'iphone': ('iPhone','Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1',5),
     'ipad': ('MacIntel','Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15',5),
     'android': ('Linux armv8','Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/145.0.0.0 Mobile Safari/537.36',5),
+    'android-tablet': ('Linux armv8','Mozilla/5.0 (Linux; Android 15; Pixel Tablet) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36',5),
+    'android-hints': ('Linux x86_64','Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36',5),
+    'touch-windows': ('Win32','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36',10),
 }
 labels = {'en':('Coming soon','Download for Windows','Portable ZIP'),
           'ua':('Незабаром','Завантажити для Windows','Портативний ZIP'),
@@ -66,9 +70,11 @@ def context_for(browser,kind,width,height):
     plat, agent, touches=ua[kind]
     ctx=browser.new_context(viewport=dict(width=width,height=height),user_agent=agent,locale='en-US',
                             device_scale_factor=1, has_touch=touches>0)
+    hints={'platform':'Android','mobile':False} if kind=='android-hints' else None
+    hints_js=json.dumps(hints) if hints is not None else 'undefined'
     ctx.add_init_script(f"""
       Object.defineProperty(navigator,'platform',{{value:{json.dumps(plat)}}});
-      Object.defineProperty(navigator,'userAgentData',{{value:undefined}});
+      Object.defineProperty(navigator,'userAgentData',{{value:{hints_js}}});
       Object.defineProperty(navigator,'maxTouchPoints',{{value:{touches}}});
       window.__deskSnowProbe = sample=>{{window.releaseSnowSample=sample}};
     """)
@@ -90,11 +96,13 @@ def serve_canonical(route,recordings):
                   headers={'Content-Security-Policy':csp,'Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'})
 
 
-def verify(page,platform,language='en'):
+def verify(page,platform,language='en',mobile=False):
     page.wait_for_selector(f'html[data-platform={platform}] body.enhanced')
     soon, direct, portable=labels[language]
     assert page.locator('html').get_attribute('lang') == ('uk' if language=='ua' else language)
+    assert page.locator('html').get_attribute('data-device') == ('mobile' if mobile else 'desktop')
     if platform=='macos':
+        assert page.locator('[data-mobile-pc]').count()==0
         button=page.locator('.download [data-mac-coming-soon]')
         assert button.count()==1 and button.is_visible() and button.is_disabled()
         assert button.inner_text()==soon
@@ -108,7 +116,21 @@ def verify(page,platform,language='en'):
         assert page.locator('#spotlight,#search').count()==0
         assert page.locator('#watch-demo').count()==0
         assert page.locator('.answers details:first-child p').inner_text() != 'Setup installs for your account without admin rights. For Portable, extract the whole ZIP and open DesktopSnow.exe from that folder.'
+    elif mobile:
+        badge=page.locator('.download button[data-mobile-pc]')
+        assert badge.count()==1 and badge.is_visible() and badge.is_disabled()
+        assert badge.inner_text()==('Available on PC' if language=='en' else 'Доступно на ПК')
+        assert badge.get_attribute('href') is None
+        assert badge.evaluate('el=>{el.focus();return document.activeElement!==el}')
+        assert page.locator('[data-release-exe],[data-release-zip],[data-release-index],[data-release-verify],[data-mac-coming-soon]').count()==0
+        assert page.locator('[data-release-meta]').inner_text()==tag
+        hrefs=page.locator('a[href]').evaluate_all('els=>els.map(el=>el.getAttribute("href"))')
+        assert source_url in hrefs
+        assert all('/releases' not in h and not h.endswith(('.exe','.zip')) for h in hrefs),hrefs
+        assert page.locator('#search').is_visible()
+        assert page.locator('#watch-demo').get_attribute('href')==video_url
     else:
+        assert page.locator('[data-mobile-pc]').count()==0
         page.wait_for_function('(url)=>document.querySelector("[data-release-exe]").href===url',arg=exe['browser_download_url'])
         assert page.locator('[data-release-exe]').inner_text()==direct
         assert page.locator('[data-release-zip]').get_attribute('href')==zip_file['browser_download_url']
@@ -187,18 +209,51 @@ with sync_playwright() as playwright:
                 results.append(dict(host=origin_name,platform=platform,viewport=[width,height],api_fixture='latest' if width>=500 else 'rate-limit',screenshot=str(shot),switch_persistence=True))
                 print('PASS',origin_name,platform,width,height,flush=True)
                 context.close()
-        # Every automatic fallback uses a fresh, clean storage context.
-        for kind in ['linux','unknown','ipad','android']:
-            context=context_for(browser,kind,390,844)
+        # Real device detection, independent of phone-sized desktop viewport.
+        for kind in ['linux','unknown','touch-windows','iphone','ipad','android','android-tablet','android-hints']:
+            mobile=kind in ['iphone','ipad','android','android-tablet','android-hints']
+            width,height=(820,1180) if kind=='ipad' else (800,1280) if kind in ['android-tablet','android-hints'] else (390,844)
+            context=context_for(browser,kind,width,height)
             page=context.new_page()
-            page.route('https://api.github.com/**',lambda route:route.abort())
-            recordings=[]
+            api_calls=[]; recordings=[]; errors=[]
+            page.on('pageerror',lambda e:errors.append(str(e)))
+            def offline(route):
+                api_calls.append(route.request.url)
+                route.abort()
+            page.route('https://api.github.com/**',offline)
             page.route('https://desktop-snow.pages.dev/**',lambda route:serve_canonical(route,recordings))
             page.goto(origin,wait_until='domcontentloaded')
-            verify(page,'windows')
-            assert not recordings
-            results.append(dict(host=origin_name,platform=kind,detected='windows',api_fixture='offline'))
-            print('PASS',origin_name,kind,'fallback Windows',flush=True)
+            verify(page,'windows',mobile=mobile)
+            if mobile:
+                assert not api_calls
+                shot=args.out/f'{origin_name}-{kind}-{width}.png'
+                page.screenshot(path=str(shot),animations='disabled')
+                for language in ['ua','ru','en']:
+                    page.locator('#locale summary').click()
+                    page.locator(f'[data-setlang={language}]').click()
+                    verify(page,'windows',language,mobile=True)
+                    if kind=='iphone' and language=='ru':
+                        page.screenshot(path=str(args.out/f'{origin_name}-iphone-{width}-ru.png'),animations='disabled')
+                    if page.locator('#locale').get_attribute('open') is not None:
+                        page.locator('#locale summary').click()
+                # The existing manual edition switch must never bypass the device
+                # gate. Explicit Mac remains the Mac Soon preview on a phone.
+                if kind=='ipad':
+                    page.locator('#task-personalization').click()
+                    page.locator('[data-platform-link=macos]').click()
+                else:
+                    page.goto(origin+'?platform=macos',wait_until='domcontentloaded')
+                verify(page,'macos',mobile=True)
+                page.goto(origin,wait_until='domcontentloaded')
+                verify(page,'macos',mobile=True)
+                page.goto(origin+'?platform=windows',wait_until='domcontentloaded')
+                verify(page,'windows',mobile=True)
+                assert not api_calls
+            else:
+                assert api_calls
+            assert not recordings and not errors,errors
+            results.append(dict(host=origin_name,platform=kind,detected='windows',device='mobile' if mobile else 'desktop',viewport=[width,height],api_fixture='not-requested' if mobile else 'offline'))
+            print('PASS',origin_name,kind,'PC availability' if mobile else 'desktop fallback Windows',flush=True)
             context.close()
     browser.close()
 server.shutdown()

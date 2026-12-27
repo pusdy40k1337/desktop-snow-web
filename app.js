@@ -7,6 +7,7 @@ const DONATE_URL = 'https://ko-fi.com/yourname';
   const REPO = 'pusdy40k1337/desktop-snow';
   const RELEASES = 'https://github.com/' + REPO + '/releases';
   const mac = document.documentElement.dataset?.platform === 'macos';
+  const mobilePC = !mac && document.documentElement.dataset?.device === 'mobile';
   const API = 'https://api.github.com/repos/' + REPO + '/releases/latest';
   const CACHE_KEY = 'desktop-snow-release-v5-windows';
   const SHIPPED_TAG = 'v1.4.0';
@@ -114,24 +115,26 @@ const DONATE_URL = 'https://ko-fi.com/yourname';
     const release = currentRelease;
     const primary = release?.primary;
     const zip = release?.zip;
-    each('[data-release-exe]', link => {
-      link.href = primary ? primary.browser_download_url : RELEASES;
-      const label = link.querySelector('[data-release-exe-label]');
-      const key = primary ? 'downloads.direct' : 'downloads.fallback';
-      if (label) label.textContent = t(key);
-    });
-    each('[data-release-zip]', link => {
-      link.hidden = !zip;
-      if (zip) link.href = zip.browser_download_url;
-      else link.removeAttribute('href');
-    });
+    if (!mobilePC) {
+      each('[data-release-exe]', link => {
+        link.href = primary ? primary.browser_download_url : RELEASES;
+        const label = link.querySelector('[data-release-exe-label]');
+        const key = primary ? 'downloads.direct' : 'downloads.fallback';
+        if (label) label.textContent = t(key);
+      });
+      each('[data-release-zip]', link => {
+        link.hidden = !zip;
+        if (zip) link.href = zip.browser_download_url;
+        else link.removeAttribute('href');
+      });
+      each('[data-release-index]', link => { link.href = RELEASES; });
+      each('[data-release-verify]', link => { link.href = release ? RELEASES + '/tag/' + release.tag : RELEASES; });
+    }
     each('[data-release-meta]', el => {
       el.textContent = primary ? release.tag + (Number.isSafeInteger(primary.size) && primary.size > 0 ?
         ' · ' + formatSize(primary.size) : '') : '';
       el.hidden = !release;
     });
-    each('[data-release-index]', link => { link.href = RELEASES; });
-    each('[data-release-verify]', link => { link.href = release ? RELEASES + '/tag/' + release.tag : RELEASES; });
   }
 
   async function initRelease() {
@@ -150,6 +153,13 @@ const DONATE_URL = 'https://ko-fi.com/yourname';
   }
 
   function init() {
+    if (mobilePC) {
+      for (const kind of ['exe', 'zip', 'index', 'verify']) {
+        each('[data-release-' + kind + ']', link => link.remove());
+      }
+    } else {
+      each('[data-mobile-pc]', status => status.remove());
+    }
     DesktopSnowI18n.init(renderRelease);
     renderRelease();
     const donateUrl = new URL(DONATE_URL);
@@ -169,7 +179,7 @@ const DONATE_URL = 'https://ko-fi.com/yourname';
     });
     each('[data-donate-status]', el => { el.hidden = donateReady; });
 
-    if (!mac) initRelease();
+    if (!mac && !mobilePC) initRelease();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
