@@ -34,7 +34,7 @@
   all('[data-release-exe],[data-release-zip],[data-release-meta],[data-release-index]').forEach(el => el.remove());
   // Enable only after the exact arm64 asset is downloadable from the stable release.
   const macReleasePublished = true;
-  const macAsset = 'https://github.com/pusdy40k1337/desktop-snow/releases/download/v1.4.0/DesktopSnow-1.4.0-macOS-arm64.zip';
+  const macAsset = 'https://github.com/pusdy40k1337/desktop-snow/releases/download/v1.4.0/DesktopSnow-1.4.0-macOS-arm64-r2.zip';
   const onMobile = document.documentElement.dataset.device === 'mobile';
   if (macReleasePublished) {
     for (const button of all('[data-mac-coming-soon]')) {
