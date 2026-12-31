@@ -129,6 +129,9 @@ const DesktopSnowI18n = (() => {
   "Місця",
   "Места"
  ],
+ "mac.installGuide": ["Installation guide", "Як установити", "Как установить"],
+ "mac.desktopOnly": ["Available on Mac", "Доступно на Mac", "Доступно на Mac"],
+ "mac.downloadArm": ["Download for Mac · arm64", "Завантажити для Mac · arm64", "Скачать для Mac · arm64"],
  "mac.comingSoon": [
   "Coming soon",
   "Незабаром",
@@ -140,9 +143,9 @@ const DesktopSnowI18n = (() => {
   "Desktop Snow — демо для macOS"
  ],
  "mac.page.description": [
-  "Try the interactive Desktop Snow macOS preview, with snowfall on a Finder window and the Dock. The native Mac edition is coming soon.",
-  "Спробуй інтерактивне демо Desktop Snow для macOS зі снігом на вікні Finder і Dock. Версія програми для Mac — незабаром.",
-  "Попробуй интерактивное демо Desktop Snow для macOS со снегом на окне Finder и Dock. Версия приложения для Mac — скоро."
+  "Try Desktop Snow for macOS in this interactive Finder demo. The Mac app is for Apple silicon (M1 or later).",
+  "Спробуй Desktop Snow для macOS в інтерактивному демо Finder. Програма для Mac працює на Apple silicon (M1 або новіших).",
+  "Попробуй Desktop Snow для macOS в интерактивном демо Finder. Приложение для Mac рассчитано на Apple silicon (M1 и новее)."
  ],
  "mac.hero.lead": [
   "Fresh snow for your windows and Dock. Give the title bar a shake, or brush the powder away.",
@@ -150,9 +153,9 @@ const DesktopSnowI18n = (() => {
   "Свежий снег на окнах и Dock. Встряхни окно за заголовок или смахни снег курсором."
  ],
  "mac.hero.platform": [
-  "macOS 13+ · Apple silicon & Intel",
-  "macOS 13+ · Apple silicon та Intel",
-  "macOS 13+ · Apple silicon и Intel"
+  "Free · Apple silicon (M1 or later)",
+  "Безкоштовно · Apple silicon (M1 або новіші)",
+  "Бесплатно · Apple silicon (M1 и новее)"
  ],
  "mac.demo.phase2": [
   "Snow on the Dock",
@@ -205,29 +208,29 @@ const DesktopSnowI18n = (() => {
   "Смотри, как снег накапливается на верхнем крае Dock."
  ],
  "mac.faq.platform.question": [
-  "Which Macs are you targeting?",
-  "Для яких Mac готується програма?",
-  "Для каких Mac готовится приложение?"
+  "Which Macs is this build for?",
+  "Для яких Mac ця збірка?",
+  "Для каких Mac эта сборка?"
  ],
  "mac.faq.platform.answer": [
-  "The macOS edition targets macOS 13 or later, on Apple silicon and Intel. The release is coming soon.",
-  "Версія для Mac готується для macOS 13 і новіших систем, на Apple silicon та Intel. Реліз — незабаром.",
-  "Версия для Mac готовится для macOS 13 и новее, на Apple silicon и Intel. Релиз — скоро."
+  "Desktop Snow 1.4.0 for Mac is an Apple silicon (arm64) build for M1 and later. It is not an Intel build.",
+  "Desktop Snow 1.4.0 для Mac зібрано для Apple silicon (arm64): M1 і новіших. Ця збірка не для Intel.",
+  "Desktop Snow 1.4.0 для Mac собран для Apple silicon (arm64): M1 и новее. Это не сборка для Intel."
  ],
  "mac.faq.install.question": [
-  "Can I get the Mac edition now?",
-  "Чи можна вже отримати версію для Mac?",
-  "Можно ли уже получить версию для Mac?"
+  "How do I install it?",
+  "Як установити програму?",
+  "Как установить приложение?"
  ],
  "mac.faq.smartscreen.question": [
-  "Does it need Screen Recording access?",
-  "Чи потрібен дозвіл на запис екрана?",
-  "Нужен ли доступ к записи экрана?"
+  "What permissions does it use?",
+  "Які дозволи використовує програма?",
+  "Какие разрешения использует программа?"
  ],
  "mac.faq.smartscreen.answer": [
-  "This browser preview needs no screen access. In the Mac edition, desktop and Dock snow need no permission; Screen Recording is optional for snow on real window edges.",
-  "Демо в браузері не потребує доступу до екрана. У версії для Mac сніг на робочому столі й Dock не потребує дозволу; для снігу на краях справжніх вікон запис екрана необов’язковий.",
-  "Демо в браузере не запрашивает доступ к экрану. В версии для Mac снегу на рабочем столе и Dock разрешение не нужно; для снега на краях реальных окон запись экрана необязательна."
+  "Snowfall needs no extra permissions. Accessibility is optional for Dock edges, and Screen Recording is optional for detailed window contours on macOS 14 or later.",
+  "Для снігопаду додаткові дозволи не потрібні. За бажанням увімкни «Доступність» для країв Dock або «Запис екрана» для точних контурів вікон на macOS 14 чи новішій.",
+  "Для снегопада разрешения не нужны. Можно включить «Универсальный доступ» для краёв Dock или «Запись экрана» для точных контуров окон на macOS 14 и новее."
  ],
  "mac.faq.hash.question": [
   "Where can I follow development?",
@@ -302,25 +305,25 @@ const DesktopSnowI18n = (() => {
     "Интерактивная демонстрация"
   ],
   "mac.feature.dock": [
-    "Snow settles on the desktop and the Dock without additional permissions.",
-    "Сніг осідає на робочому столі й Dock без додаткових дозволів.",
-    "Снег оседает на рабочем столе и Dock без дополнительных разрешений."
-  ],
+  "Enable Accessibility if you want snow to settle on the edges of the Dock.",
+  "Увімкни «Доступність», якщо хочеш, щоб сніг осідав на краях Dock.",
+  "Включи «Универсальный доступ», если хочешь, чтобы снег оседал на краях Dock."
+ ],
   "mac.feature.windows": [
-    "To catch snow on other apps’ windows, allow Screen Recording in System Settings.",
-    "Щоб сніг осідав на вікнах інших програм, дозволь запис екрана в Системних параметрах.",
-    "Чтобы снег оседал на окнах других приложений, разреши запись экрана в Системных настройках."
-  ],
+  "On macOS 14 or later, optional Screen Recording lets snow follow rounded window corners.",
+  "На macOS 14 чи новішій необов’язковий дозвіл «Запис екрана» дає снігу огинати кути вікон.",
+  "На macOS 14 и новее разрешение «Запись экрана» позволяет снегу повторять закругления окон."
+ ],
   "mac.feature.settings": [
     "Open Settings to adjust snowfall, decorations, monitors and performance.",
     "У налаштуваннях можна змінити параметри снігу, прикрас, моніторів і продуктивності.",
     "В настройках можно изменить параметры снегопада, украшений, мониторов и производительности."
   ],
   "mac.faq.install.answer": [
-    "Not yet. This is an interactive preview of the macOS edition. Its download is coming soon.",
-    "Ще ні. Це інтерактивне демо версії для macOS. Завантаження буде доступне незабаром.",
-    "Пока нет. Это интерактивное демо версии для macOS. Загрузка будет доступна скоро."
-  ],
+  "Unzip the archive, move Снег.app into Applications, then open it there. This build is not Developer ID signed or notarized by Apple. See the installation guide if macOS shows a warning.",
+  "Розпакуй ZIP, перенеси Снег.app до папки «Програми» й відкрий звідти. Збірка без підпису Developer ID й нотаризації Apple. Якщо macOS покаже попередження, переглянь інструкцію.",
+  "Распакуй ZIP, перенеси Снег.app в папку «Программы» и открой оттуда. Сборка без подписи Developer ID и нотарификации Apple. Если macOS покажет предупреждение, загляни в инструкцию."
+ ],
   "mac.demo.taskMin": [
     "Minimize Finder to the Dock",
     "Згорнути Finder у Dock",
@@ -342,6 +345,9 @@ const DesktopSnowI18n = (() => {
   function apply() {
     document.documentElement.lang = locale();
     document.title = t("page.title");
+    document.querySelectorAll('[data-mac-install-guide]').forEach(link => {
+      link.href = 'install-mac/' + ({en:'en.html', ua:'uk.html', ru:'index.html'}[language]);
+    });
     document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
     for (const attr of ['alt', 'aria-label', 'title', 'content', 'placeholder']) {
       const marker = 'data-i18n-' + attr;

@@ -18,6 +18,9 @@ args = args.parse_args()
 checkout = Path(__file__).resolve().parents[1]
 
 
+mac_live = 'const macReleasePublished = true;' in (checkout/'macos.js').read_text()
+mac_asset = 'https://github.com/pusdy40k1337/desktop-snow/releases/download/v1.4.0/DesktopSnow-1.4.0-macOS-arm64.zip'
+
 class Pages(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -54,15 +57,20 @@ with sync_playwright() as playwright:
         page.wait_for_selector('body.enhanced')
         page.wait_for_selector('.mac-walls[data-wallpaper=winter-yosemite]')
         assert not page.locator('.edition-picker').is_visible()
-        soon = page.locator('.download button[data-mac-coming-soon]')
-        assert soon.is_visible() and soon.is_disabled()
-        assert soon.inner_text() == 'Coming soon'
+        if mac_live:
+            assert page.locator('.download [data-mac-release]').get_attribute('href') == mac_asset
+        else:
+            soon = page.locator('.download button[data-mac-coming-soon]')
+            assert soon.is_visible() and soon.is_disabled() and soon.inner_text() == 'Coming soon'
         assert page.locator('[data-release-exe],[data-release-zip],[data-release-index],[data-release-verify]').count() == 0
         file_menu = page.locator('.menu-commands details').filter(has=page.locator('summary[data-i18n="mac.file"]'))
         file_menu.locator('summary').click()
-        assert file_menu.locator('[data-mac-coming-soon]').is_disabled()
-        assert file_menu.locator('[data-mac-coming-soon]').inner_text() == 'Coming soon'
-        assert file_menu.locator('a').get_attribute('href') == 'https://github.com/pusdy40k1337/desktop-snow'
+        if mac_live:
+            assert file_menu.locator('[data-mac-release]').get_attribute('href') == mac_asset
+        else:
+            assert file_menu.locator('[data-mac-coming-soon]').is_disabled()
+            assert file_menu.locator('[data-mac-coming-soon]').inner_text() == 'Coming soon'
+        assert file_menu.locator('a[data-i18n="faq.source"]').get_attribute('href') == 'https://github.com/pusdy40k1337/desktop-snow'
         page.keyboard.press('Escape')
 
         dock = page.locator('.task-center')

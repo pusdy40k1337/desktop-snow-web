@@ -18,6 +18,8 @@ parser.add_argument('--out', type=Path, required=True)
 args = parser.parse_args()
 args.out.mkdir(parents=True, exist_ok=True)
 checkout = Path(__file__).resolve().parents[1]
+mac_live = 'const macReleasePublished = true;' in (checkout/'macos.js').read_text()
+mac_asset = 'https://github.com/pusdy40k1337/desktop-snow/releases/download/v1.4.0/DesktopSnow-1.4.0-macOS-arm64.zip'
 release_url = 'https://github.com/pusdy40k1337/desktop-snow/releases'
 source_url = 'https://github.com/pusdy40k1337/desktop-snow'
 video_url = 'https://desktop-snow.pages.dev/media/desktop-snow-showcase-v5.mp4'
@@ -110,13 +112,18 @@ def verify(page,platform,language='en',mobile=False):
     assert 'Desktop Snow' in description and target in description
     if platform=='macos':
         assert page.locator('[data-mobile-pc]').count()==0
-        button=page.locator('.download [data-mac-coming-soon]')
-        assert button.count()==1 and button.is_visible() and button.is_disabled()
-        assert button.inner_text()==soon
-        assert button.get_attribute('href') is None
+        guide = page.locator('.download [data-mac-install-guide]')
+        assert guide.is_visible() and guide.get_attribute('href') == 'install-mac/'+{'ru':'index.html','ua':'uk.html','en':'en.html'}[language]
+        if mac_live and not mobile:
+            assert page.locator('a[data-mac-release]').count() == 2
+            assert page.locator('.download [data-mac-release]').get_attribute('href') == mac_asset
+        else:
+            button = page.locator('.download [data-mac-coming-soon]')
+            assert button.is_visible() and button.is_disabled() and button.get_attribute('href') is None
+            assert button.inner_text()==({'en':'Available on Mac','ua':'Доступно на Mac','ru':'Доступно на Mac'}[language] if mac_live else soon)
         assert page.locator('[data-release-exe],[data-release-zip],[data-release-meta],[data-release-index],[data-release-verify]').count()==0
         hrefs=page.locator('a[href]').evaluate_all('els=>els.map(el=>el.getAttribute("href"))')
-        assert all('/releases' not in h and not h.endswith(('.exe','.zip')) for h in hrefs),hrefs
+        assert all((mac_live and not mobile and h == mac_asset) or ('/releases' not in h and not h.endswith(('.exe','.zip'))) for h in hrefs),hrefs
         assert source_url in hrefs
         apps=page.locator('[data-dock-app]').evaluate_all('els=>els.map(el=>el.dataset.dockApp)')
         assert apps==['finder','snow','safari','settings'],apps
@@ -124,6 +131,7 @@ def verify(page,platform,language='en',mobile=False):
         assert page.locator('#watch-demo').count()==0
         assert page.locator('.answers details:first-child p').inner_text() != 'Setup installs for your account without admin rights. For Portable, extract the whole ZIP and open DesktopSnow.exe from that folder.'
     elif mobile:
+        assert not page.locator('[data-mac-install-guide],[data-mac-release]').count()
         badge=page.locator('.download button[data-mobile-pc]')
         assert badge.count()==1 and badge.is_visible() and badge.is_disabled()
         assert badge.inner_text()==('Available on PC' if language=='en' else 'Доступно на ПК')
@@ -134,6 +142,7 @@ def verify(page,platform,language='en',mobile=False):
         hrefs=page.locator('a[href]').evaluate_all('els=>els.map(el=>el.getAttribute("href"))')
         assert source_url in hrefs
         assert all('/releases' not in h and not h.endswith(('.exe','.zip')) for h in hrefs),hrefs
+        assert not page.locator('[data-mac-install-guide],[data-mac-release]').count()
         assert page.locator('#search').is_visible()
         assert page.locator('#watch-demo').get_attribute('href')==video_url
     else:
@@ -186,8 +195,11 @@ with sync_playwright() as playwright:
                 if platform=='macos':
                     file_menu=page.locator('.menu-commands details').filter(has=page.locator('summary[data-i18n="mac.file"]'))
                     file_menu.locator('summary').click()
-                    assert file_menu.locator('[data-mac-coming-soon]').is_disabled()
-                    assert file_menu.locator('a').get_attribute('href')==source_url
+                    if mac_live:
+                        assert file_menu.locator('[data-mac-release]').get_attribute('href') == mac_asset
+                    else:
+                        assert file_menu.locator('[data-mac-coming-soon]').is_disabled()
+                    assert file_menu.locator('a[data-i18n="faq.source"]').get_attribute('href')==source_url
                     file_menu.locator('summary').focus()
                     page.keyboard.press('ArrowDown')
                     assert page.evaluate('document.activeElement.matches("[data-mac-action=finder]")')
