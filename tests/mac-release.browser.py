@@ -10,8 +10,11 @@ args=argparse.ArgumentParser()
 args.add_argument('--browser')
 args=args.parse_args()
 checkout = Path(__file__).resolve().parents[1]
-live = 'const macReleasePublished = true;' in (checkout/'macos.js').read_text()
-asset = 'https://github.com/pusdy40k1337/desktop-snow/releases/download/v1.4.0/DesktopSnow-1.4.0-macOS-arm64.zip'
+api = 'https://api.github.com/repos/pusdy40k1337/desktop-snow-mac/releases/latest'
+name = 'DesktopSnow-1.4.2-macOS-arm64.zip'
+asset = 'https://github.com/pusdy40k1337/desktop-snow-mac/releases/download/v1.4.2/' + name
+release = {'tag_name':'v1.4.2','draft':False,'prerelease':False,'assets':[{
+    'name':name,'browser_download_url':asset,'state':'uploaded','size':100}]}
 csp = (checkout/'_headers').read_text().split('Content-Security-Policy: ',1)[1].splitlines()[0]
 class Pages(SimpleHTTPRequestHandler):
     def log_message(self,*args): pass
@@ -31,6 +34,7 @@ try:
                     opts=dict(locale=lang,viewport=dict(width=390 if mobile else 1280,height=840))
                     if mobile: opts.update(user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148 Safari/604.1',has_touch=True)
                     ctx=b.new_context(**opts)
+                    ctx.route(api,lambda route:route.fulfill(json=release))
                     p=ctx.new_page(); errors=[]
                     p.on('pageerror',lambda e:errors.append(str(e)))
                     p.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
@@ -40,9 +44,10 @@ try:
                     assert p.locator('html').get_attribute('lang').split('-')[0]==lang
                     guide=p.locator('.download [data-mac-install-guide]')
                     assert guide.is_visible() and guide.get_attribute('href')=='install-mac/'+filename
-                    if live and not mobile:
+                    if not mobile:
+                        p.locator('.download [data-mac-release]').wait_for()
                         assert p.locator('[data-mac-release]').count()==2
-                        assert p.locator('.download [data-mac-release]').is_visible()
+                        assert '1.4.2' in p.locator('.download [data-mac-release]').inner_text()
                         assert all(x==asset for x in p.locator('[data-mac-release]').evaluate_all('links=>links.map(a=>a.href)'))
                     else:
                         assert not p.locator('[data-mac-release]').count()
@@ -61,4 +66,4 @@ try:
                     ctx.close()
         b.close()
 finally: server.shutdown()
-print(f"PASS: 12 combinations, release={'live' if live else 'pending'}; 2 URL roots, desktop/mobile, 3 locales, Apple Silicon link gating, guides under production CSP.")
+print("PASS: stable Mac fixture; 2 URL roots, desktop/mobile, 3 locales, Apple Silicon link gating and guides under production CSP.")

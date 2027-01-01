@@ -213,9 +213,9 @@ const DesktopSnowI18n = (() => {
   "Для каких Mac эта сборка?"
  ],
  "mac.faq.platform.answer": [
-  "Desktop Snow 1.4.0 for Mac is an Apple silicon (arm64) build for M1 and later. It is not an Intel build.",
-  "Desktop Snow 1.4.0 для Mac зібрано для Apple silicon (arm64): M1 і новіших. Ця збірка не для Intel.",
-  "Desktop Snow 1.4.0 для Mac собран для Apple silicon (arm64): M1 и новее. Это не сборка для Intel."
+  "Desktop Snow for Mac is an Apple silicon (arm64) build for M1 and later. It is not an Intel build.",
+  "Desktop Snow для Mac зібрано для Apple silicon (arm64): M1 і новіших. Ця збірка не для Intel.",
+  "Desktop Snow для Mac собран для Apple silicon (arm64): M1 и новее. Это не сборка для Intel."
  ],
  "mac.faq.install.question": [
   "How do I install it?",

@@ -32,26 +32,58 @@
   // Availability is explicit throughout Finder, menus and FAQ. Do not leave
   // the Windows download controls or an old Mac prerelease in the active UI.
   all('[data-release-exe],[data-release-zip],[data-release-meta],[data-release-index]').forEach(el => el.remove());
-  // Enable only after the exact arm64 asset is downloadable from the stable release.
-  const macReleasePublished = true;
-  const macAsset = 'https://github.com/pusdy40k1337/desktop-snow/releases/download/v1.4.0/DesktopSnow-1.4.0-macOS-arm64-r2.zip';
-  const onMobile = document.documentElement.dataset.device === 'mobile';
-  if (macReleasePublished) {
-    for (const button of all('[data-mac-coming-soon]')) {
-      const label = $('span', button) || button;
-      if (onMobile) {
-        label.dataset.i18n = 'mac.desktopOnly';
-        continue;
+  // Fail closed: these are disabled buttons until the public Mac release contains
+  // this tag's exact Apple silicon ZIP. Never fall back to a Windows release.
+  const macRepo = 'pusdy40k1337/desktop-snow-mac';
+  const macReleases = 'https://github.com/' + macRepo + '/releases';
+  const macButtons = all('[data-mac-coming-soon]');
+  function selectMacAsset(release) {
+    if (!release || release.draft !== false || release.prerelease !== false ||
+        !Array.isArray(release.assets) || typeof release.tag_name !== 'string') return null;
+    const tag = release.tag_name;
+    if (tag.length > 64 || !/^v?\d+\.\d+\.\d+$/.test(tag)) return null;
+    const version = tag.replace(/^v/, '');
+    const name = 'DesktopSnow-' + version + '-macOS-arm64.zip';
+    const url = macReleases + '/download/' + tag + '/' + name;
+    const asset = release.assets.find(a => a && a.name === name && a.state === 'uploaded' &&
+      Number.isSafeInteger(a.size) && a.size > 0 && a.browser_download_url === url);
+    return asset ? {version, url: asset.browser_download_url} : null;
+  }
+  async function showMacRelease() {
+    const control = new AbortController();
+    const timer = setTimeout(() => control.abort(), 8000);
+    try {
+      const response = await fetch('https://api.github.com/repos/' + macRepo + '/releases/latest',
+        {headers:{Accept:'application/vnd.github+json'}, credentials:'omit', signal:control.signal});
+      if (!response.ok) return;
+      const release = selectMacAsset(await response.json());
+      if (!release) return;
+      for (const button of macButtons) {
+        const link = document.createElement('a');
+        link.href = release.url;
+        link.className = button.className;
+        link.dataset.macRelease = '';
+        const icon = $('svg',button);
+        if (icon) link.append(icon);
+        const label = document.createElement('span');
+        label.dataset.i18n = 'mac.downloadArm';
+        label.textContent = t('mac.downloadArm');
+        // Keep version outside translated label across EN/UA/RU switches.
+        link.append(label, ' · ' + release.version);
+        link.addEventListener('click', () => {
+          const menu = link.closest('details');
+          if (menu) menu.open = false;
+        });
+        button.replaceWith(link);
       }
-      const link = document.createElement('a');
-      link.href = macAsset;
-      link.className = button.className;
-      link.setAttribute('data-mac-release', '');
-      label.dataset.i18n = 'mac.downloadArm';
-      if (label === button) link.dataset.i18n = label.dataset.i18n;
-      else link.replaceChildren(...button.childNodes);
-      button.replaceWith(link);
-    }
+    } catch (_) {
+      // A network error or malformed release must not expose a stale download.
+    } finally { clearTimeout(timer); }
+  }
+  if (document.documentElement.dataset.device === 'mobile') {
+    for (const button of macButtons) ($('span', button) || button).dataset.i18n = 'mac.desktopOnly';
+  } else {
+    void showMacRelease();
   }
   const guide = document.createElement('a');
   guide.href = 'install-mac/en.html';
@@ -59,10 +91,10 @@
   guide.dataset.i18n = 'mac.installGuide';
   $('.download').append(guide);
   $('#smartscreen a').remove();
-  for (const link of all('[data-release-verify]')) {
+  for (const link of all('a[data-release-verify], a[data-i18n="faq.source"]')) {
     link.removeAttribute('data-release-verify');
-    link.href = 'https://github.com/pusdy40k1337/desktop-snow';
-    link.dataset.i18n = 'faq.source';
+    link.href = macReleases;
+    link.dataset.i18n = 'downloads.index';
   }
   $('#grip span').textContent = 'Finder'; $('#grip').tabIndex = -1;
   $('#grip use').setAttribute('href','#folder');
